@@ -7,6 +7,7 @@ import 'package:one/extensions/number_translator.dart';
 import 'package:one/functions/shell_function.dart';
 import 'package:one/models/notifications/in_app_action.dart';
 import 'package:one/models/patient_document/patient_document.dart';
+import 'package:one/models/visit_details_page_enum.dart';
 import 'package:one/models/visits/visit.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/widgets/image_source_and_document_type_dialog.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/widgets/detailed_previous_patient_visits_dialog.dart';
@@ -35,11 +36,11 @@ class VisitDetailsPageInfoHeader extends StatelessWidget {
   const VisitDetailsPageInfoHeader({
     super.key,
     required this.patient,
-    required this.title,
+    required this.pageData,
     required this.iconData,
   });
   final Patient patient;
-  final String title;
+  final VisitDetailsPageEnum pageData;
   final IconData iconData;
 
   @override
@@ -64,53 +65,142 @@ class VisitDetailsPageInfoHeader extends StatelessWidget {
                   patient_id: patient.id,
                 ),
               ),
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Consumer<PxPatientPreviousVisits>(
-                      builder: (context, prv, _) {
-                        final _data =
-                            (prv.data as ApiDataResult<List<VisitExpanded>>?)
-                                ?.data;
-                        return Text.rich(
-                          TextSpan(
-                            text: patient.name,
-                            children: [
-                              if (prv.data == null)
-                                TextSpan(text: '')
-                              else if (prv.data is ApiErrorResult)
-                                TextSpan(text: ' - (${context.loc.error})')
-                              else if (_data != null && _data.isEmpty)
-                                TextSpan(
-                                  text: ' - (0)'.toArabicNumber(context),
-                                )
-                              else
-                                TextSpan(
-                                  text: ' - (${_data?.length})'.toArabicNumber(
-                                    context,
+              child: Builder(
+                builder: (context) {
+                  //HACK
+                  return Consumer<PxPatientPreviousVisits>(
+                    builder: (context, prv, _) {
+                      final _data =
+                          (prv.allDataUnpaginated
+                                  as ApiDataResult<List<VisitExpanded>>?)
+                              ?.data;
+                      return Row(
+                        spacing: 4,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text(patient.name),
+                          if (_isVisitOfToday)
+                            Card.outlined(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadiusGeometry.circular(12),
+                                side: BorderSide(
+                                  color: Colors.black,
+                                ),
+                              ),
+                              elevation: 2,
+                              child: Padding(
+                                padding: const EdgeInsets.all(4.0),
+                                child: Text(
+                                  context.loc.todayVisit,
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                              ),
+                            ),
+                          if (_data is ApiErrorResult) ...[
+                            Card.outlined(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadiusGeometry.circular(12),
+                                side: BorderSide(
+                                  color: Colors.red,
+                                ),
+                              ),
+                              elevation: 2,
+                              child: Padding(
+                                padding: const EdgeInsets.all(4.0),
+                                child: Text.rich(
+                                  TextSpan(
+                                    text: context.loc.error,
+                                    children: [
+                                      WidgetSpan(
+                                        child: const Icon(
+                                          Icons.error,
+                                          color: Colors.red,
+                                          size: 16,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                              ),
+                            ),
+                          ],
+                          if (_data != null) ...[
+                            Card.outlined(
+                              color: Colors.teal.shade100,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadiusGeometry.circular(
+                                  12,
+                                ),
+
+                                side: BorderSide(
+                                  color: Colors.teal,
+                                ),
+                              ),
+                              elevation: 2,
+                              child: Padding(
+                                padding: const EdgeInsets.all(4.0),
+                                child: Text(
+                                  _data.isEmpty
+                                      ? context.loc.firstVisit
+                                      : '${context.loc.totalVisits} : ${_data.length}'
+                                            .toArabicNumber(context),
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                              ),
+                            ),
+                            if (!_isVisitOfToday)
+                              Card.outlined(
+                                color: Colors.red.shade100,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadiusGeometry.circular(
+                                    12,
+                                  ),
+
+                                  side: BorderSide(
+                                    color: Colors.red,
                                   ),
                                 ),
-                              if (!_isVisitOfToday) ...[
-                                TextSpan(text: '\n'),
-                                TextSpan(
-                                  text: '(${context.loc.previousVisit})',
+                                elevation: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(4.0),
+                                  child: Text(
+                                    '${context.loc.previousVisit} : ${DateFormat('dd - MM - yyyy', l.lang).format(_visitDate!)}',
+                                    style: TextStyle(fontSize: 12),
+                                  ),
                                 ),
-                                TextSpan(text: ' - '),
-                                TextSpan(
-                                  text:
-                                      '(${DateFormat('dd - MM - yyyy', l.lang).format(_visitDate!)})',
-                                ),
-                              ],
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
+                              ),
+                          ],
+                        ],
+                      );
+                    },
+                  );
+                },
               ),
             ),
-            subtitle: Text(title),
+            subtitle: Row(
+              children: [
+                Card.outlined(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadiusGeometry.circular(12),
+                    side: BorderSide(
+                      color: pageData.cardColor,
+                    ),
+                  ),
+                  elevation: 2,
+                  child: Padding(
+                    padding: const EdgeInsets.all(4.0),
+                    child: Text(
+                      l.isEnglish ? pageData.en : pageData.ar,
+                      style: TextStyle(
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ),
+                const Spacer(),
+              ],
+            ),
             trailing: ThemedPopupmenuBtn<void>(
               tooltip: context.loc.patientActions,
               icon: const Icon(Icons.settings),

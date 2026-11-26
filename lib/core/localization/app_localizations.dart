@@ -3793,6 +3793,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm Deleting This Preset ? This Action Cannot Be Reversed ?'**
   String get deletePresetPrompt;
+
+  /// No description provided for @todayVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Visit'**
+  String get todayVisit;
+
+  /// No description provided for @firstVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'First Visit'**
+  String get firstVisit;
+
+  /// No description provided for @visitNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit Number'**
+  String get visitNumber;
+
+  /// No description provided for @totalVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Visits'**
+  String get totalVisits;
 }
 
 class _AppLocalizationsDelegate

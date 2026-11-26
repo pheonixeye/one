@@ -1937,4 +1937,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get deletePresetPrompt =>
       'تأكيد الغاء هذا التفضيل ؟ لا يمكن الرجوع في هذا الاجراء ؟';
+
+  @override
+  String get todayVisit => 'زيارة اليوم';
+
+  @override
+  String get firstVisit => 'اول زيارة';
+
+  @override
+  String get visitNumber => 'زيارة رقم';
+
+  @override
+  String get totalVisits => 'اجمالي الزيارات';
 }

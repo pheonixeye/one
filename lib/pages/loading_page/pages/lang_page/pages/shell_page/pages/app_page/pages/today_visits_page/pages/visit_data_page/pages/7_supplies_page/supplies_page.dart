@@ -5,6 +5,7 @@ import 'package:one/core/api/clinic_inventory_api.dart';
 import 'package:one/extensions/loc_ext.dart';
 import 'package:one/models/doctor_items/pi_supply_item.dart';
 import 'package:one/models/visit_data/visit_data.dart';
+import 'package:one/models/visit_details_page_enum.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/7_supplies_page/supply_item_tile.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/widgets/visit_details_page_info_header.dart';
 import 'package:one/providers/px_clinic_inventory.dart';
@@ -53,7 +54,7 @@ class VisitSuppliesPage extends StatelessWidget {
                       return VisitDetailsPageInfoHeader(
                         patient:
                             (v.result as ApiDataResult<VisitData>).data.patient,
-                        title: context.loc.visitSupplies,
+                        pageData: VisitDetailsPageEnum.visit_supplies,
                         iconData: FontAwesomeIcons.warehouse,
                       );
                     },

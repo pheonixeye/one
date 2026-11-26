@@ -8,6 +8,7 @@ import 'package:one/functions/shell_function.dart';
 import 'package:one/models/doctor_items/pi_procedure.dart';
 import 'package:one/models/notifications/in_app_action.dart';
 import 'package:one/models/visit_data/visit_data.dart';
+import 'package:one/models/visit_details_page_enum.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/widgets/visit_details_page_info_header.dart';
 import 'package:one/providers/px_app_constants.dart';
 import 'package:one/providers/px_auth.dart';
@@ -58,7 +59,7 @@ class VisitProceduresPage extends StatelessWidget {
                       return VisitDetailsPageInfoHeader(
                         patient:
                             (v.result as ApiDataResult<VisitData>).data.patient,
-                        title: context.loc.visitProcedures,
+                        pageData: VisitDetailsPageEnum.visit_procedures,
                         iconData: FontAwesomeIcons.userDoctor,
                       );
                     },

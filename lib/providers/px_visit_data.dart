@@ -55,6 +55,7 @@ class PxVisitData extends ChangeNotifier {
 
   void handleVisitDatafragmentation() {
     final _data = (_previousVisitData as ApiDataResult<List<VisitData>>).data;
+    // print('handleVisitDatafragmentation(${_data.length})');
     _drugData = {};
     _labData = {};
     _radData = {};
@@ -72,6 +73,11 @@ class PxVisitData extends ChangeNotifier {
         _diagnosisData?[_visitDate] = e.diagnosis;
       }
     }).toList();
+    // print('handleVisitDatafragmentation(drug:${_drugData?.length})');
+    // print('handleVisitDatafragmentation(lab:${_labData?.length})');
+    // print('handleVisitDatafragmentation(rad:${_radData?.length})');
+    // print('handleVisitDatafragmentation(procedure:${_procedureData?.length})');
+    // print('handleVisitDatafragmentation(diagnosis:${_diagnosisData?.length})');
     notifyListeners();
   }
 

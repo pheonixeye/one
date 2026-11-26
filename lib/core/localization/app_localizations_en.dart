@@ -1945,4 +1945,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deletePresetPrompt =>
       'Confirm Deleting This Preset ? This Action Cannot Be Reversed ?';
+
+  @override
+  String get todayVisit => 'Today\'s Visit';
+
+  @override
+  String get firstVisit => 'First Visit';
+
+  @override
+  String get visitNumber => 'Visit Number';
+
+  @override
+  String get totalVisits => 'Total Visits';
 }

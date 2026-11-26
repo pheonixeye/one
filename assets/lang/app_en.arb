@@ -660,5 +660,9 @@
     "rads" : "Rads",
     "drugs" : "Drugs",
     "presetTitle" : "Preset Title",
-    "deletePresetPrompt" : "Confirm Deleting This Preset ? This Action Cannot Be Reversed ?"
+    "deletePresetPrompt" : "Confirm Deleting This Preset ? This Action Cannot Be Reversed ?",
+    "todayVisit" : "Today's Visit",
+    "firstVisit" : "First Visit",
+    "visitNumber" : "Visit Number",
+    "totalVisits" : "Total Visits"
 }

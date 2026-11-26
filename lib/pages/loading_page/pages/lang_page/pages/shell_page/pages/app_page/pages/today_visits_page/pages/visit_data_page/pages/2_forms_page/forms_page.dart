@@ -4,6 +4,7 @@ import 'package:one/constants/app_business_constants.dart';
 import 'package:one/extensions/datetime_ext.dart';
 import 'package:one/models/doctor_items/pi_document_type.dart';
 import 'package:one/models/patient_document/patient_document.dart';
+import 'package:one/models/visit_details_page_enum.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/2_forms_page/document_type_picker_dialog.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/2_forms_page/visual_sheet_dialog.dart';
 import 'package:one/providers/px_s3_patient_documents.dart';
@@ -88,7 +89,7 @@ class _VisitFormsPageState extends State<VisitFormsPage>
                     VisitDetailsPageInfoHeader(
                       patient:
                           (v.result as ApiDataResult<VisitData>).data.patient,
-                      title: context.loc.visitForms,
+                      pageData: VisitDetailsPageEnum.visit_forms,
                       iconData: Icons.edit_document,
                     ),
                     Expanded(
@@ -104,7 +105,7 @@ class _VisitFormsPageState extends State<VisitFormsPage>
                   VisitDetailsPageInfoHeader(
                     patient:
                         (v.result as ApiDataResult<VisitData>).data.patient,
-                    title: context.loc.visitForms,
+                    pageData: VisitDetailsPageEnum.visit_forms,
                     iconData: Icons.edit_document,
                   ),
                   Expanded(

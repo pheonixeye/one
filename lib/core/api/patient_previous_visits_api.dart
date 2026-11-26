@@ -20,7 +20,6 @@ class PatientPreviousVisitsApi {
     int perPage = 10,
   }) async {
     try {
-      // print(_todayFormatted);
       final _result = await PocketbaseHelper().pbData
           .collection(collection)
           .getList(
@@ -32,6 +31,30 @@ class PatientPreviousVisitsApi {
           );
 
       final _visits = _result.items.map((e) {
+        return VisitExpanded.fromRecordModel(e);
+      }).toList();
+
+      return ApiDataResult<List<VisitExpanded>>(data: _visits);
+    } on ClientException catch (e) {
+      return ApiErrorResult(
+        errorCode: AppErrorCode.clientException.code,
+        originalErrorMessage: e.toString(),
+      );
+    }
+  }
+
+  Future<ApiResult<List<VisitExpanded>>> fetchAllPatientVisits() async {
+    try {
+      // print(_todayFormatted);
+      final _result = await PocketbaseHelper().pbData
+          .collection(collection)
+          .getFullList(
+            filter: "patient_id = '$patient_id'",
+            sort: '-visit_date',
+            expand: _expand,
+          );
+
+      final _visits = _result.map((e) {
         return VisitExpanded.fromRecordModel(e);
       }).toList();
 

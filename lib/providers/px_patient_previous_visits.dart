@@ -8,10 +8,14 @@ class PxPatientPreviousVisits extends ChangeNotifier {
 
   PxPatientPreviousVisits({required this.api}) {
     _init();
+    _initUnpaginated();
   }
 
   ApiResult<List<VisitExpanded>>? _data;
   ApiResult<List<VisitExpanded>>? get data => _data;
+
+  ApiResult<List<VisitExpanded>>? _allDataUnpaginated;
+  ApiResult<List<VisitExpanded>>? get allDataUnpaginated => _allDataUnpaginated;
 
   int _page = 1;
   int get page => _page;
@@ -23,7 +27,14 @@ class PxPatientPreviousVisits extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> _initUnpaginated() async {
+    _allDataUnpaginated = await api.fetchAllPatientVisits();
+    notifyListeners();
+  }
+
   Future<void> retry() async => await _init();
+
+  Future<void> retryUnpaginated() async => await _initUnpaginated();
 
   Future<void> nextPage() async {
     if ((_data as ApiDataResult<List<Visit>>).data.length < _perPage) {

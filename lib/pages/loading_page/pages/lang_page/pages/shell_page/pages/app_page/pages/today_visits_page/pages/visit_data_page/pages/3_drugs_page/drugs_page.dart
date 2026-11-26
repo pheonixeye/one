@@ -1,3 +1,4 @@
+import 'package:one/models/visit_details_page_enum.dart';
 import 'package:one/widgets/sm_btn.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -44,7 +45,7 @@ class VisitDrugsPage extends StatelessWidget {
                     VisitDetailsPageInfoHeader(
                       patient:
                           (v.result as ApiDataResult<VisitData>).data.patient,
-                      title: context.loc.visitDrugs,
+                      pageData: VisitDetailsPageEnum.visit_drugs,
                       iconData: FontAwesomeIcons.prescription,
                     ),
                     Expanded(
@@ -65,7 +66,7 @@ class VisitDrugsPage extends StatelessWidget {
                   VisitDetailsPageInfoHeader(
                     patient:
                         (v.result as ApiDataResult<VisitData>).data.patient,
-                    title: context.loc.visitDrugs,
+                    pageData: VisitDetailsPageEnum.visit_drugs,
                     iconData: FontAwesomeIcons.prescription,
                   ),
                   Expanded(

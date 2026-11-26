@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:one/core/api/_api_result.dart';
 import 'package:one/extensions/is_mobile_context.dart';
-import 'package:one/extensions/loc_ext.dart';
 import 'package:one/models/doctor_items/pi_lab.dart';
 import 'package:one/models/preset.dart';
 import 'package:one/models/visit_data/visit_data.dart';
+import 'package:one/models/visit_details_page_enum.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/4_labs_page/widgets/labs_desktop_view.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/4_labs_page/widgets/labs_mobile_view.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/widgets/visit_details_page_info_header.dart';
@@ -117,7 +117,7 @@ class _VisitLabsPageState extends State<VisitLabsPage>
           builder: (context) {
             return VisitDetailsPageInfoHeader(
               patient: _data.patient,
-              title: context.loc.visitLabs,
+              pageData: VisitDetailsPageEnum.visit_labs,
               iconData: FontAwesomeIcons.droplet,
             );
           },

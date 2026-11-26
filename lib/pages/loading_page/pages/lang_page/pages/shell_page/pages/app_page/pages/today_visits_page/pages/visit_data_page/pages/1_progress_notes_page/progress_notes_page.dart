@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:one/models/visit_details_page_enum.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/1_progress_notes_page/clinical_form_card.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/1_progress_notes_page/previous_visits_summary.dart';
 import 'package:provider/provider.dart';
@@ -105,7 +106,7 @@ class _VisitProgressNotesPageState extends State<VisitProgressNotesPage> {
                 ),
               VisitDetailsPageInfoHeader(
                 patient: (vd.result as ApiDataResult<VisitData>).data.patient,
-                title: context.loc.clinicalNotes,
+                pageData: VisitDetailsPageEnum.clinical_notes,
                 iconData: Icons.edit_document,
               ),
               Expanded(
