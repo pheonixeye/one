@@ -1949,4 +1949,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get totalVisits => 'اجمالي الزيارات';
+
+  @override
+  String get noDiagnosisRecorded => 'لم يتم تسجيل التشخيص';
 }

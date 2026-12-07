@@ -1,4 +1,7 @@
+// ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
+
 import 'package:one/core/api/_api_result.dart';
 import 'package:one/core/api/visit_data_api.dart';
 import 'package:one/models/doctor_items/pi_drug.dart';
@@ -23,14 +26,13 @@ class PxVisitData extends ChangeNotifier {
   VisitData? get visitData => (_result as ApiDataResult<VisitData>?)?.data;
 
   ApiResult<List<VisitData>>? _previousVisitData;
-  // ApiResult<List<VisitData>>? get previousVisitData => _previousVisitData;
 
   Future<void> retry() async => await _fetchVisitData();
 
   Future<void> _fetchVisitData() async {
     _result = await api.fetchVisitData();
-    // _subscribe();
     notifyListeners();
+    await _fetchPreviousVisitDataByPatientId();
   }
 
   Future<void> _fetchPreviousVisitDataByPatientId() async {
@@ -38,46 +40,42 @@ class PxVisitData extends ChangeNotifier {
     handleVisitDatafragmentation();
   }
 
-  Map<DateTime, Map<PiDrug, String>>? _drugData;
-  Map<DateTime, Map<PiDrug, String>>? get drugData => _drugData;
-
-  Map<DateTime, String>? _diagnosisData;
-  Map<DateTime, String>? get diagnosisData => _diagnosisData;
-
-  Map<DateTime, List<PiLab>>? _labData;
-  Map<DateTime, List<PiLab>>? get labData => _labData;
-
-  Map<DateTime, List<PiRad>>? _radData;
-  Map<DateTime, List<PiRad>>? get radData => _radData;
-
-  Map<DateTime, List<PiProcedure>>? _procedureData;
-  Map<DateTime, List<PiProcedure>>? get procedureData => _procedureData;
+  final List<PreviousVisitDataSummaryItem> _previousVisitsSummaryList = [];
+  List<PreviousVisitDataSummaryItem> get previousVisitsSummaryList =>
+      _previousVisitsSummaryList;
 
   void handleVisitDatafragmentation() {
     final _data = (_previousVisitData as ApiDataResult<List<VisitData>>).data;
-    // print('handleVisitDatafragmentation(${_data.length})');
-    _drugData = {};
-    _labData = {};
-    _radData = {};
-    _procedureData = {};
-    _diagnosisData = {};
-    _data.map((e) {
-      if (e.visit != null) {
-        final _visitDate = e.visit!.visit_date;
-        _drugData?[_visitDate] = Map.fromEntries(
-          e.drugs.map((d) => MapEntry(d, e.drug_data[d.id])),
-        );
-        _labData?[_visitDate] = e.labs;
-        _radData?[_visitDate] = e.rads;
-        _procedureData?[_visitDate] = e.procedures;
-        _diagnosisData?[_visitDate] = e.diagnosis;
+    _previousVisitsSummaryList.clear();
+    notifyListeners();
+
+    for (var i = 0; i < _data.length; i++) {
+      final _visitData = _data[i];
+      late final DateTime _visitDate;
+      if (_visitData.visit != null) {
+        _visitDate = _visitData.visit!.visit_date;
       }
-    }).toList();
-    // print('handleVisitDatafragmentation(drug:${_drugData?.length})');
-    // print('handleVisitDatafragmentation(lab:${_labData?.length})');
-    // print('handleVisitDatafragmentation(rad:${_radData?.length})');
-    // print('handleVisitDatafragmentation(procedure:${_procedureData?.length})');
-    // print('handleVisitDatafragmentation(diagnosis:${_diagnosisData?.length})');
+
+      final _drug_data = Map.fromEntries(
+        _visitData.drugs.map(
+          (d) => MapEntry(d, _visitData.drug_data[d.id].toString()),
+        ),
+      );
+
+      final _item = PreviousVisitDataSummaryItem(
+        index: i,
+        visit_date: _visitDate,
+        drug_data: _drug_data,
+        diagnosis: _visitData.diagnosis,
+        lab_data: _visitData.labs,
+        rad_data: _visitData.rads,
+        proc_data: _visitData.procedures,
+      );
+      _previousVisitsSummaryList.add(_item);
+    }
+    _previousVisitsSummaryList.sort(
+      (a, b) => a.visit_date.isBefore(b.visit_date) ? 1 : 0,
+    );
     notifyListeners();
   }
 
@@ -277,5 +275,38 @@ class PxVisitData extends ChangeNotifier {
       diagnosis,
     );
     await _fetchVisitData();
+  }
+}
+
+class PreviousVisitDataSummaryItem extends Equatable {
+  final int index;
+  final DateTime visit_date;
+  final String diagnosis;
+  final Map<PiDrug, String> drug_data;
+  final List<PiLab> lab_data;
+  final List<PiRad> rad_data;
+  final List<PiProcedure> proc_data;
+
+  const PreviousVisitDataSummaryItem({
+    required this.index,
+    required this.visit_date,
+    required this.drug_data,
+    required this.diagnosis,
+    required this.lab_data,
+    required this.rad_data,
+    required this.proc_data,
+  });
+
+  @override
+  List<Object> get props {
+    return [
+      index,
+      visit_date,
+      drug_data,
+      diagnosis,
+      lab_data,
+      rad_data,
+      proc_data,
+    ];
   }
 }

@@ -664,5 +664,6 @@
     "todayVisit" : "Today's Visit",
     "firstVisit" : "First Visit",
     "visitNumber" : "Visit Number",
-    "totalVisits" : "Total Visits"
+    "totalVisits" : "Total Visits",
+    "noDiagnosisRecorded" : "No Diagnosis Recorded"
 }

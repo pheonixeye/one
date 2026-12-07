@@ -3817,6 +3817,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total Visits'**
   String get totalVisits;
+
+  /// No description provided for @noDiagnosisRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No Diagnosis Recorded'**
+  String get noDiagnosisRecorded;
 }
 
 class _AppLocalizationsDelegate

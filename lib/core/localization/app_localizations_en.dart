@@ -1957,4 +1957,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get totalVisits => 'Total Visits';
+
+  @override
+  String get noDiagnosisRecorded => 'No Diagnosis Recorded';
 }

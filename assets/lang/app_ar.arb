@@ -663,5 +663,6 @@
     "todayVisit" : "زيارة اليوم",
     "firstVisit" : "اول زيارة",
     "visitNumber" : "زيارة رقم",
-    "totalVisits" : "اجمالي الزيارات"
+    "totalVisits" : "اجمالي الزيارات",
+    "noDiagnosisRecorded" : "لم يتم تسجيل التشخيص"
 }
