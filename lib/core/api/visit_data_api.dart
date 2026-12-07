@@ -189,6 +189,7 @@ class VisitDataApi {
         );
   }
 
+  @Deprecated('Use New setLabsOfVisitData()')
   Future<void> addLabToVisitData({
     required String visit_data_id,
     required String lab_id,
@@ -219,6 +220,7 @@ class VisitDataApi {
         );
   }
 
+  @Deprecated('Use New setLabsOfVisitData()')
   Future<void> removeLabFromVisitData({
     required String visit_data_id,
     required String lab_id,
@@ -232,6 +234,7 @@ class VisitDataApi {
         );
   }
 
+  @Deprecated('Use New setRadssOfVisitData()')
   Future<void> addRadToVisitData({
     required String visit_data_id,
     required String rad_id,
@@ -260,6 +263,7 @@ class VisitDataApi {
         );
   }
 
+  @Deprecated('Use New setRadssOfVisitData()')
   Future<void> removeRadFromVisitData({
     required String visit_data_id,
     required String rad_id,

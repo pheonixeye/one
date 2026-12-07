@@ -1952,4 +1952,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noDiagnosisRecorded => 'لم يتم تسجيل التشخيص';
+
+  @override
+  String get editDrugInfo => 'تعديل بيانات الدواء';
+
+  @override
+  String get editDrugDose => 'تعديل جرعة الدواء';
+
+  @override
+  String get enterDrugDoseAsPerPrescription =>
+      'ادخل جرعة الدواء كما في الروشتة';
 }

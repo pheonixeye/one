@@ -217,7 +217,7 @@ class LabsMobileView extends StatelessWidget {
                                                     );
                                                 final _isPresetSelected =
                                                     visitLabsState.value
-                                                        .isDeeplyEqualTo(
+                                                        .isListDeeplyEqualTo(
                                                           preset.preset
                                                               as List<String>,
                                                         );
@@ -381,7 +381,7 @@ class LabsMobileView extends StatelessWidget {
                         valueListenable: visitLabsState,
                         builder: (context, _, child) {
                           final _isStateSaved = visitLabsState.value
-                              .isDeeplyEqualTo([
+                              .isListDeeplyEqualTo([
                                 ...visitLabs.map((l) => l.id),
                               ]);
                           return SmBtn(

@@ -3823,6 +3823,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No Diagnosis Recorded'**
   String get noDiagnosisRecorded;
+
+  /// No description provided for @editDrugInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Drug Info'**
+  String get editDrugInfo;
+
+  /// No description provided for @editDrugDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Drug Dose'**
+  String get editDrugDose;
+
+  /// No description provided for @enterDrugDoseAsPerPrescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Drug Dose As Per Prescription'**
+  String get enterDrugDoseAsPerPrescription;
 }
 
 class _AppLocalizationsDelegate

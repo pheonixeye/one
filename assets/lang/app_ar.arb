@@ -664,5 +664,8 @@
     "firstVisit" : "اول زيارة",
     "visitNumber" : "زيارة رقم",
     "totalVisits" : "اجمالي الزيارات",
-    "noDiagnosisRecorded" : "لم يتم تسجيل التشخيص"
+    "noDiagnosisRecorded" : "لم يتم تسجيل التشخيص",
+    "editDrugInfo" : "تعديل بيانات الدواء",
+    "editDrugDose" : "تعديل جرعة الدواء",
+    "enterDrugDoseAsPerPrescription" : "ادخل جرعة الدواء كما في الروشتة"
 }

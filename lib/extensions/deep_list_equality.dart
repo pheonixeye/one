@@ -1,5 +1,5 @@
 extension DeepListEquality<T> on List<T> {
-  bool isDeeplyEqualTo(List<T> original) {
+  bool isListDeeplyEqualTo(List<T> original) {
     if (length != original.length) {
       return false;
     }

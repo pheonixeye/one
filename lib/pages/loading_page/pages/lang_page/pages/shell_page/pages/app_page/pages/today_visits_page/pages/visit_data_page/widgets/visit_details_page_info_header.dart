@@ -74,9 +74,9 @@ class VisitDetailsPageInfoHeader extends StatelessWidget {
                           (prv.allDataUnpaginated
                                   as ApiDataResult<List<VisitExpanded>>?)
                               ?.data;
-                      return Row(
+                      return Wrap(
                         spacing: 4,
-                        mainAxisAlignment: MainAxisAlignment.start,
+                        alignment: WrapAlignment.start,
                         children: [
                           Text(patient.name),
                           if (_isVisitOfToday)

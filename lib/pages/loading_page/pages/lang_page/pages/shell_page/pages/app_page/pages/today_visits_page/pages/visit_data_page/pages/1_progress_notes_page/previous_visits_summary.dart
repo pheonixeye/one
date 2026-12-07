@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:one/extensions/loc_ext.dart';
+import 'package:one/functions/first_where_or_null.dart';
 import 'package:one/providers/px_locale.dart';
 import 'package:one/providers/px_visit_data.dart';
 import 'package:provider/provider.dart';
@@ -10,9 +11,11 @@ import 'package:provider/provider.dart';
 class _btnSegData {
   final Icon icon;
   final String value;
+  final Color color;
   const _btnSegData({
     required this.icon,
     required this.value,
+    required this.color,
   });
 }
 
@@ -22,24 +25,28 @@ final List<_btnSegData> _btnSegments = const [
     icon: Icon(
       FontAwesomeIcons.prescriptionBottle,
     ),
+    color: Colors.blue,
   ),
   _btnSegData(
     value: 'labs',
     icon: Icon(
       FontAwesomeIcons.droplet,
     ),
+    color: Colors.red,
   ),
   _btnSegData(
     value: 'rads',
     icon: Icon(
       FontAwesomeIcons.radiation,
     ),
+    color: Colors.green,
   ),
   _btnSegData(
     value: 'procedures',
     icon: Icon(
       FontAwesomeIcons.kitMedical,
     ),
+    color: Colors.yellow,
   ),
 ];
 
@@ -224,21 +231,38 @@ class _PreviousVisitsSummaryState extends State<PreviousVisitsSummary> {
                 Expanded(
                   child: ListView(
                     children: [
-                      switch (value.first) {
-                        'drugs' => Text(
-                          '${context.loc.previous}  ${context.loc.visitDrugs}',
-                        ),
-                        'labs' => Text(
-                          '${context.loc.previous}  ${context.loc.visitLabs}',
-                        ),
-                        'rads' => Text(
-                          '${context.loc.previous}  ${context.loc.visitRads}',
-                        ),
-                        'procedures' => Text(
-                          '${context.loc.previous}  ${context.loc.visitProcedures}',
-                        ),
-                        _ => SizedBox(),
-                      },
+                      Row(
+                        children: [
+                          Card.outlined(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadiusGeometry.circular(12),
+                            ),
+                            color: _btnSegments
+                                .firstWhereOrNull((e) => e.value == value.first)
+                                ?.color,
+                            child: Padding(
+                              padding: const EdgeInsets.all(4.0),
+                              child: Text(
+                                switch (value.first) {
+                                  'drugs' =>
+                                    '${context.loc.previous}  ${context.loc.visitDrugs}',
+                                  'labs' =>
+                                    '${context.loc.previous}  ${context.loc.visitLabs}',
+                                  'rads' =>
+                                    '${context.loc.previous}  ${context.loc.visitRads}',
+                                  'procedures' =>
+                                    '${context.loc.previous}  ${context.loc.visitProcedures}',
+                                  _ => '',
+                                },
+                                style: TextStyle(
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const Spacer(),
+                        ],
+                      ),
                       ..._buildPreviousAccordingToValue(
                         value.first,
                       ),

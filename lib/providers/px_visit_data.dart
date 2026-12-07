@@ -1,14 +1,10 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
-import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
 import 'package:one/core/api/_api_result.dart';
 import 'package:one/core/api/visit_data_api.dart';
-import 'package:one/models/doctor_items/pi_drug.dart';
-import 'package:one/models/doctor_items/pi_lab.dart';
-import 'package:one/models/doctor_items/pi_procedure.dart';
-import 'package:one/models/doctor_items/pi_rads.dart';
 import 'package:one/models/doctor_items/pi_supply_item.dart';
+import 'package:one/models/visit_data/previous_visit_data_summary_item.dart';
 import 'package:one/models/visit_data/visit_data.dart';
 import 'package:one/models/visit_data/visit_form_item.dart';
 
@@ -145,6 +141,7 @@ class PxVisitData extends ChangeNotifier {
   }
 
   ///[LABS]
+  @Deprecated('Use New setLabsOfVisitData()')
   Future<void> addLabToVisitData(String lab_id) async {
     await api.addLabToVisitData(
       visit_data_id: (_result as ApiDataResult<VisitData>).data.id,
@@ -164,6 +161,7 @@ class PxVisitData extends ChangeNotifier {
     await _fetchVisitData();
   }
 
+  @Deprecated('Use New setLabsOfVisitData()')
   Future<void> removeLabFromVisitData(String lab_id) async {
     await api.removeLabFromVisitData(
       visit_data_id: (_result as ApiDataResult<VisitData>).data.id,
@@ -173,6 +171,7 @@ class PxVisitData extends ChangeNotifier {
   }
 
   ///[RADS]
+  @Deprecated('Use New setRadsOfVisitData()')
   Future<void> addRadToVisitData(String rad_id) async {
     await api.addRadToVisitData(
       visit_data_id: (_result as ApiDataResult<VisitData>).data.id,
@@ -192,6 +191,7 @@ class PxVisitData extends ChangeNotifier {
     await _fetchVisitData();
   }
 
+  @Deprecated('Use New setRadsOfVisitData()')
   Future<void> removeRadFromVisitData(String rad_id) async {
     await api.removeRadFromVisitData(
       visit_data_id: (_result as ApiDataResult<VisitData>).data.id,
@@ -216,27 +216,6 @@ class PxVisitData extends ChangeNotifier {
     );
     await _fetchVisitData();
   }
-
-  // Future<void> addToItemList(String item_id, ProfileSetupItem setupItem) async {
-  //   await api.addToItemList(
-  //     (_result as ApiDataResult<VisitData>).data,
-  //     item_id,
-  //     setupItem,
-  //   );
-  //   await _fetchVisitData();
-  // }
-
-  // Future<void> removeFromItemList(
-  //   String item_id,
-  //   ProfileSetupItem setupItem,
-  // ) async {
-  //   await api.removeFromItemList(
-  //     (_result as ApiDataResult<VisitData>).data,
-  //     item_id,
-  //     setupItem,
-  //   );
-  //   await _fetchVisitData();
-  // }
 
   ///[SUPPLIES]
   Future<void> addSupplyItemToVisitData(String supply_id) async {
@@ -275,38 +254,5 @@ class PxVisitData extends ChangeNotifier {
       diagnosis,
     );
     await _fetchVisitData();
-  }
-}
-
-class PreviousVisitDataSummaryItem extends Equatable {
-  final int index;
-  final DateTime visit_date;
-  final String diagnosis;
-  final Map<PiDrug, String> drug_data;
-  final List<PiLab> lab_data;
-  final List<PiRad> rad_data;
-  final List<PiProcedure> proc_data;
-
-  const PreviousVisitDataSummaryItem({
-    required this.index,
-    required this.visit_date,
-    required this.drug_data,
-    required this.diagnosis,
-    required this.lab_data,
-    required this.rad_data,
-    required this.proc_data,
-  });
-
-  @override
-  List<Object> get props {
-    return [
-      index,
-      visit_date,
-      drug_data,
-      diagnosis,
-      lab_data,
-      rad_data,
-      proc_data,
-    ];
   }
 }

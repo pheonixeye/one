@@ -22,7 +22,8 @@ class _PiDrugCreateEditDialogState extends State<PiDrugCreateEditDialog> {
   late final TextEditingController _nameArController;
 
   ///[DRUG]
-  late final TextEditingController _drugDefaultDosesController;
+  // late final TextEditingController _drugDefaultDosesController;
+  late final Map<int, TextEditingController> _doseControllers;
 
   @override
   void initState() {
@@ -33,20 +34,33 @@ class _PiDrugCreateEditDialogState extends State<PiDrugCreateEditDialog> {
     _nameArController = TextEditingController(
       text: widget.piDrug?.name_ar ?? '',
     );
+    if (widget.piDrug != null) {
+      if (widget.piDrug!.default_doses.isEmpty) {
+        _doseControllers = {};
+      } else {
+        _doseControllers = {};
+        for (var i = 0; i < widget.piDrug!.default_doses.length; i++) {
+          _doseControllers[i] = TextEditingController(
+            text: widget.piDrug!.default_doses[i],
+          );
+        }
+      }
+    }
 
     ///[DRUGS]
     ///
-    final List<String>? _defaultDoses = widget.piDrug?.default_doses;
-    _drugDefaultDosesController = TextEditingController(
-      text: _defaultDoses == null ? '' : _defaultDoses.join('-'),
-    );
+    // final List<String>? _defaultDoses = widget.piDrug?.default_doses;
+    // _drugDefaultDosesController = TextEditingController(
+    //   text: _defaultDoses == null ? '' : _defaultDoses.join('-'),
+    // );
   }
 
   @override
   void dispose() {
     _nameEnController.dispose();
     _nameArController.dispose();
-    _drugDefaultDosesController.dispose();
+    _doseControllers.entries.map((e) => e.value.dispose()).toList();
+    // _drugDefaultDosesController.dispose();
 
     super.dispose();
   }
@@ -156,17 +170,57 @@ class _PiDrugCreateEditDialogState extends State<PiDrugCreateEditDialog> {
             ListTile(
               title: Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: Text(context.loc.drugDefaultDoses),
+                child: Row(
+                  children: [
+                    Text(context.loc.drugDefaultDoses),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () {
+                        setState(() {
+                          final _length = _doseControllers.keys.length;
+                          _doseControllers[_length] = TextEditingController();
+                        });
+                      },
+                      icon: const Icon(Icons.add),
+                    ),
+                  ],
+                ),
               ),
               subtitle: Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: TextFormField(
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(),
-                    hintText: context.loc.commaSeparatedValues,
-                  ),
-                  controller: _drugDefaultDosesController,
-                  maxLines: 4,
+                child: Column(
+                  spacing: 4,
+                  children: [
+                    ..._doseControllers.entries.map((dc) {
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        spacing: 4,
+                        children: [
+                          Expanded(
+                            child: TextFormField(
+                              controller: dc.value,
+                              decoration: InputDecoration(
+                                border: OutlineInputBorder(),
+                                hintText:
+                                    context.loc.enterDrugDoseAsPerPrescription,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () {
+                              setState(() {
+                                _doseControllers.remove(dc.key);
+                              });
+                            },
+                            icon: const Icon(
+                              Icons.delete,
+                              color: Colors.red,
+                            ),
+                          ),
+                        ],
+                      );
+                    }),
+                  ],
                 ),
               ),
             ),
@@ -184,7 +238,11 @@ class _PiDrugCreateEditDialogState extends State<PiDrugCreateEditDialog> {
                 'doc_id': context.read<PxAuth>().doc_id,
                 'name_en': _nameEnController.text,
                 'name_ar': _nameArController.text,
-                'default_doses': _drugDefaultDosesController.text.split('-'),
+                'default_doses': [
+                  ..._doseControllers.entries.map(
+                    (e) => e.value.text.trim(),
+                  ),
+                ],
               };
 
               final _piDrug = PiDrug.fromJson(_itemJson);

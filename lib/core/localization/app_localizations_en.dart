@@ -1960,4 +1960,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noDiagnosisRecorded => 'No Diagnosis Recorded';
+
+  @override
+  String get editDrugInfo => 'Edit Drug Info';
+
+  @override
+  String get editDrugDose => 'Edit Drug Dose';
+
+  @override
+  String get enterDrugDoseAsPerPrescription =>
+      'Enter Drug Dose As Per Prescription';
 }

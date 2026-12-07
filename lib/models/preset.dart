@@ -65,7 +65,9 @@ class Preset extends Equatable {
 
     final preset = switch (type) {
       PresetType.unknown => {},
-      PresetType.drug => {...(record.get('preset') as Map)},
+      PresetType.drug => {
+        ...(record.get('preset') as Map),
+      },
       PresetType.lab => [...record.getListValue<String>('preset')],
       PresetType.rad => [...record.getListValue<String>('preset')],
     };
@@ -84,4 +86,13 @@ class Preset extends Equatable {
 
   @override
   List<Object> get props => [id, doc_id, type, preset];
+
+  Map<String, String> get getDrugPreset {
+    if (type == PresetType.drug) {
+      return {
+        ...(preset as Map).map((k, v) => MapEntry(k.toString(), v.toString())),
+      };
+    }
+    return {};
+  }
 }

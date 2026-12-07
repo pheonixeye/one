@@ -665,5 +665,8 @@
     "firstVisit" : "First Visit",
     "visitNumber" : "Visit Number",
     "totalVisits" : "Total Visits",
-    "noDiagnosisRecorded" : "No Diagnosis Recorded"
+    "noDiagnosisRecorded" : "No Diagnosis Recorded",
+    "editDrugInfo" : "Edit Drug Info",
+    "editDrugDose" : "Edit Drug Dose",
+    "enterDrugDoseAsPerPrescription" : "Enter Drug Dose As Per Prescription"
 }

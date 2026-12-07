@@ -183,7 +183,7 @@ class RadsDesktopView extends StatelessWidget {
                             valueListenable: visitRadsState,
                             builder: (context, _, child) {
                               final _isStateSaved = visitRadsState.value
-                                  .isDeeplyEqualTo([
+                                  .isListDeeplyEqualTo([
                                     ...visitRads.map((l) => l.id),
                                   ]);
                               return ElevatedButton.icon(
@@ -341,7 +341,7 @@ class RadsDesktopView extends StatelessWidget {
                                               );
                                               final _isPresetSelected =
                                                   visitRadsState.value
-                                                      .isDeeplyEqualTo(
+                                                      .isListDeeplyEqualTo(
                                                         preset.preset
                                                             as List<String>,
                                                       );
