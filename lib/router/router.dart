@@ -457,19 +457,21 @@ class AppRouter {
                                       }
                                     },
                                     branches: [
-                                      StatefulShellBranch(
-                                        routes: [
-                                          GoRoute(
-                                            path: '/$visit_overview',
-                                            name: visit_overview,
-                                            builder: (context, state) {
-                                              return VisitOverviewPage(
-                                                key: state.pageKey,
-                                              );
-                                            },
-                                          ),
-                                        ],
-                                      ),
+                                      //TODO: think about shipping this page
+
+                                      // StatefulShellBranch(
+                                      //   routes: [
+                                      //     GoRoute(
+                                      //       path: '/$visit_overview',
+                                      //       name: visit_overview,
+                                      //       builder: (context, state) {
+                                      //         return VisitOverviewPage(
+                                      //           key: state.pageKey,
+                                      //         );
+                                      //       },
+                                      //     ),
+                                      //   ],
+                                      // ),
                                       StatefulShellBranch(
                                         routes: [
                                           GoRoute(

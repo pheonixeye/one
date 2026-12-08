@@ -7,6 +7,8 @@ import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/ap
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/3_drugs_page/drugs_page.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/4_labs_page/labs_page.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/5_rads_page/rads_page.dart';
+import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/8_prescription_page/prescription_page.dart';
+import 'package:one/providers/px_visit_prescription_state.dart';
 import 'package:provider/provider.dart';
 
 import 'package:one/core/api/_api_result.dart';
@@ -472,6 +474,38 @@ class _VisitProgressNotesPageState extends State<VisitProgressNotesPage>
                     builder: (context) {
                       return VisitLabsPage(
                         showInfoHeader: false,
+                      );
+                    },
+                  );
+                },
+              ),
+              SmBtn(
+                tooltip: context.loc.visitPrescription,
+                child: const Icon(FontAwesomeIcons.fileMedical),
+                onPressed: () {
+                  _fabKey.currentState?.close();
+                  showModalBottomSheet(
+                    transitionAnimationController: _bottomSheetController,
+                    context: context,
+                    isScrollControlled: true,
+                    showDragHandle: true,
+                    enableDrag: true,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadiusGeometry.directional(
+                        topEnd: Radius.circular(12),
+                        topStart: Radius.circular(12),
+                      ),
+                    ),
+                    constraints: BoxConstraints(
+                      minHeight: MediaQuery.heightOf(context) - 200,
+                      minWidth: MediaQuery.widthOf(context) - 100,
+                    ),
+                    builder: (context) {
+                      return ChangeNotifierProvider(
+                        create: (context) => PxVisitPrescriptionState(
+                          clinicId: _visit_data.clinic_id,
+                        ),
+                        child: const VisitPrescriptionPage(),
                       );
                     },
                   );

@@ -31,12 +31,14 @@ class VisitDataNavItem extends Equatable {
   List<Object?> get props => [title, icon, selectedIcon, page];
 
   static List<VisitDataNavItem> items(BuildContext context) => [
-    VisitDataNavItem(
-      title: context.loc.visitOverview,
-      icon: const Icon(FontAwesomeIcons.suitcaseMedical),
-      selectedIcon: const Icon(FontAwesomeIcons.suitcaseRolling),
-      page: VisitOverviewPage(),
-    ),
+    //TODO: think about shipping this page
+
+    // VisitDataNavItem(
+    //   title: context.loc.visitOverview,
+    //   icon: const Icon(FontAwesomeIcons.suitcaseMedical),
+    //   selectedIcon: const Icon(FontAwesomeIcons.suitcaseRolling),
+    //   page: VisitOverviewPage(),
+    // ),
     VisitDataNavItem(
       title: context.loc.clinicalNotes,
       icon: const Icon(FontAwesomeIcons.notesMedical),
