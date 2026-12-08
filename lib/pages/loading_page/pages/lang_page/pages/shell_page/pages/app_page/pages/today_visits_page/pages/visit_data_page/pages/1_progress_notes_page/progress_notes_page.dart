@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_expandable_fab/flutter_expandable_fab.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:one/models/visit_details_page_enum.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/1_progress_notes_page/clinical_form_card.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/1_progress_notes_page/previous_visits_summary.dart';
+import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/3_drugs_page/drugs_page.dart';
+import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/4_labs_page/labs_page.dart';
+import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/pages/visit_data_page/pages/5_rads_page/rads_page.dart';
 import 'package:provider/provider.dart';
 
 import 'package:one/core/api/_api_result.dart';
@@ -30,13 +35,21 @@ class VisitProgressNotesPage extends StatefulWidget {
   State<VisitProgressNotesPage> createState() => _VisitProgressNotesPageState();
 }
 
-class _VisitProgressNotesPageState extends State<VisitProgressNotesPage> {
+class _VisitProgressNotesPageState extends State<VisitProgressNotesPage>
+    with SingleTickerProviderStateMixin {
   late final ScrollController _scrollController;
   late final PxProgressNotes _pxPn;
   late final PxVisitData _pxVisitData;
 
+  late final AnimationController _bottomSheetController = AnimationController(
+    duration: const Duration(milliseconds: 600),
+    vsync: this,
+  );
+
   final ValueNotifier<bool> _isEditingDiagnosis = ValueNotifier<bool>(false);
   late final TextEditingController _diagnosisController;
+
+  final _fabKey = GlobalKey<ExpandableFabState>();
 
   @override
   void initState() {
@@ -61,6 +74,8 @@ class _VisitProgressNotesPageState extends State<VisitProgressNotesPage> {
   @override
   void dispose() {
     _scrollController.dispose();
+    _bottomSheetController.dispose();
+
     super.dispose();
   }
 
@@ -339,31 +354,130 @@ class _VisitProgressNotesPageState extends State<VisitProgressNotesPage> {
               ),
             ],
           ),
-          floatingActionButton: SmBtn(
-            tooltip: context.loc.addClinicalProgressNote,
-            onPressed: () async {
-              await shellFunction(
-                context,
-                toExecute: () async {
-                  final _now = DateTime.now();
-                  final _note = PatientProgressNote(
-                    id: '',
-                    patient_id: _visit_data.patient.id,
-                    visit_id: _visit_data.visit_id,
-                    doc_id: '${_visit_data.doctor?.id}',
-                    clinic_id: _visit_data.clinic_id,
-                    subjective: '',
-                    objective: '',
-                    assessment: '',
-                    plan: '',
-                    visit_date: _visit_data.visit?.visit_date ?? _now.unTimed,
-                    time_of_note: _now,
+          floatingActionButtonLocation: ExpandableFab.location,
+          floatingActionButton: ExpandableFab(
+            key: _fabKey,
+            overlayStyle: ExpandableFabOverlayStyle(
+              color: Colors.black.withValues(alpha: 0.8),
+              blur: 0.8,
+            ),
+            children: [
+              SmBtn(
+                tooltip: context.loc.addClinicalProgressNote,
+                onPressed: () async {
+                  _fabKey.currentState?.close();
+                  await shellFunction(
+                    context,
+                    toExecute: () async {
+                      final _now = DateTime.now();
+                      final _note = PatientProgressNote(
+                        id: '',
+                        patient_id: _visit_data.patient.id,
+                        visit_id: _visit_data.visit_id,
+                        doc_id: '${_visit_data.doctor?.id}',
+                        clinic_id: _visit_data.clinic_id,
+                        subjective: '',
+                        objective: '',
+                        assessment: '',
+                        plan: '',
+                        visit_date:
+                            _visit_data.visit?.visit_date ?? _now.unTimed,
+                        time_of_note: _now,
+                      );
+                      await pn.createNote(_note);
+                    },
                   );
-                  await pn.createNote(_note);
                 },
-              );
-            },
-            child: const Icon(Icons.add),
+                child: const Icon(Icons.edit),
+              ),
+              SmBtn(
+                tooltip: context.loc.visitDrugs,
+                child: const Icon(FontAwesomeIcons.prescriptionBottle),
+                onPressed: () {
+                  _fabKey.currentState?.close();
+                  showModalBottomSheet(
+                    transitionAnimationController: _bottomSheetController,
+                    context: context,
+                    isScrollControlled: true,
+                    showDragHandle: true,
+                    enableDrag: true,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadiusGeometry.directional(
+                        topEnd: Radius.circular(12),
+                        topStart: Radius.circular(12),
+                      ),
+                    ),
+                    constraints: BoxConstraints(
+                      minHeight: MediaQuery.heightOf(context) - 200,
+                      minWidth: MediaQuery.widthOf(context) - 100,
+                    ),
+                    builder: (context) {
+                      return VisitDrugsPage(
+                        showInfoHeader: false,
+                      );
+                    },
+                  );
+                },
+              ),
+              SmBtn(
+                tooltip: context.loc.visitRads,
+                child: const Icon(FontAwesomeIcons.radiation),
+                onPressed: () {
+                  _fabKey.currentState?.close();
+                  showModalBottomSheet(
+                    transitionAnimationController: _bottomSheetController,
+                    context: context,
+                    isScrollControlled: true,
+                    showDragHandle: true,
+                    enableDrag: true,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadiusGeometry.directional(
+                        topEnd: Radius.circular(12),
+                        topStart: Radius.circular(12),
+                      ),
+                    ),
+                    constraints: BoxConstraints(
+                      minHeight: MediaQuery.heightOf(context) - 200,
+                      minWidth: MediaQuery.widthOf(context) - 100,
+                    ),
+                    builder: (context) {
+                      return VisitRadsPage(
+                        showInfoHeader: false,
+                      );
+                    },
+                  );
+                },
+              ),
+              SmBtn(
+                tooltip: context.loc.visitLabs,
+                child: const Icon(FontAwesomeIcons.droplet),
+                onPressed: () {
+                  _fabKey.currentState?.close();
+                  showModalBottomSheet(
+                    transitionAnimationController: _bottomSheetController,
+                    context: context,
+                    isScrollControlled: true,
+                    showDragHandle: true,
+                    enableDrag: true,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadiusGeometry.directional(
+                        topEnd: Radius.circular(12),
+                        topStart: Radius.circular(12),
+                      ),
+                    ),
+                    constraints: BoxConstraints(
+                      minHeight: MediaQuery.heightOf(context) - 200,
+                      minWidth: MediaQuery.widthOf(context) - 100,
+                    ),
+                    builder: (context) {
+                      return VisitLabsPage(
+                        showInfoHeader: false,
+                      );
+                    },
+                  );
+                },
+              ),
+            ],
           ),
         );
       },

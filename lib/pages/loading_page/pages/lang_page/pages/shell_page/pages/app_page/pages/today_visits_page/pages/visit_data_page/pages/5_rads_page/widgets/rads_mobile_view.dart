@@ -37,6 +37,7 @@ class RadsMobileView extends StatelessWidget {
     required this.addPiRad,
     required this.removePiRad,
     required this.searchController,
+    this.showInfoHeader = true,
   });
   final Widget infoHeader;
   final PxPiRads rb;
@@ -53,6 +54,7 @@ class RadsMobileView extends StatelessWidget {
   final void Function(String id) addPiRad;
   final void Function(String id) removePiRad;
   final TextEditingController searchController;
+  final bool showInfoHeader;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +62,7 @@ class RadsMobileView extends StatelessWidget {
       builder: (context, l, _) {
         return Column(
           children: [
-            infoHeader,
+            if (showInfoHeader) infoHeader,
             Card.outlined(
               elevation: 6,
               child: Padding(

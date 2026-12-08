@@ -39,6 +39,7 @@ class RadsDesktopView extends StatelessWidget {
     required this.addPiRad,
     required this.removePiRad,
     required this.isPresetsVisible,
+    this.showInfoHeader = true,
   });
   final Widget infoHeader;
   final PxPiRads rb;
@@ -57,6 +58,7 @@ class RadsDesktopView extends StatelessWidget {
   final void Function(String id) removePiRad;
   final TextEditingController searchController;
   final void Function() toogleIsPresetsVisible;
+  final bool showInfoHeader;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +67,7 @@ class RadsDesktopView extends StatelessWidget {
         return Column(
           spacing: 8,
           children: [
-            infoHeader,
+            if (showInfoHeader) infoHeader,
             const Divider(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),

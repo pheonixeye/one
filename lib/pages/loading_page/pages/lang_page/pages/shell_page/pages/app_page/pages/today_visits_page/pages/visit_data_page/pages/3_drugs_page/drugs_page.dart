@@ -28,7 +28,11 @@ import 'package:provider/provider.dart';
 class VisitDrugsPage extends StatefulWidget {
   //TODO: Visit Drugs Page Needs To Be Split To Smaller Widgets
   //TODO: 1000+ lines is too much
-  const VisitDrugsPage({super.key});
+  const VisitDrugsPage({
+    super.key,
+    this.showInfoHeader = true,
+  });
+  final bool showInfoHeader;
 
   @override
   State<VisitDrugsPage> createState() => _VisitDrugsPageState();
@@ -151,12 +155,13 @@ class _VisitDrugsPageState extends State<VisitDrugsPage>
 
               return Column(
                 children: [
-                  VisitDetailsPageInfoHeader(
-                    patient:
-                        (v.result as ApiDataResult<VisitData>).data.patient,
-                    pageData: VisitDetailsPageEnum.visit_drugs,
-                    iconData: FontAwesomeIcons.prescription,
-                  ),
+                  if (widget.showInfoHeader)
+                    VisitDetailsPageInfoHeader(
+                      patient:
+                          (v.result as ApiDataResult<VisitData>).data.patient,
+                      pageData: VisitDetailsPageEnum.visit_drugs,
+                      iconData: FontAwesomeIcons.prescription,
+                    ),
                   const Divider(),
                   Padding(
                     padding: const EdgeInsets.all(8.0),
@@ -780,11 +785,8 @@ class _VisitDrugsPageState extends State<VisitDrugsPage>
                                                                       );
                                                                     } else {
                                                                       _setPiDrugsFromPreset(
-                                                                        preset.preset
-                                                                            as Map<
-                                                                              String,
-                                                                              String
-                                                                            >,
+                                                                        preset
+                                                                            .getDrugPreset,
                                                                       );
                                                                     }
                                                                   },

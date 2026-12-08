@@ -18,7 +18,11 @@ import 'package:one/widgets/central_loading.dart';
 import 'package:provider/provider.dart';
 
 class VisitLabsPage extends StatefulWidget {
-  const VisitLabsPage({super.key});
+  const VisitLabsPage({
+    super.key,
+    this.showInfoHeader = true,
+  });
+  final bool showInfoHeader;
 
   @override
   State<VisitLabsPage> createState() => _VisitLabsPageState();
@@ -142,6 +146,7 @@ class _VisitLabsPageState extends State<VisitLabsPage>
                   addPiLab: _addPiLab,
                   removePiLab: _removePiLab,
                   searchController: _searchController,
+                  showInfoHeader: widget.showInfoHeader,
                 );
               }
               //desktop & tablet
@@ -163,6 +168,7 @@ class _VisitLabsPageState extends State<VisitLabsPage>
                 isPresetsVisible: _isPresetsVisible,
                 toogleIsPresetsVisible: _toogleIsPresetsVisible,
                 searchController: _searchController,
+                showInfoHeader: widget.showInfoHeader,
               );
             },
           ),

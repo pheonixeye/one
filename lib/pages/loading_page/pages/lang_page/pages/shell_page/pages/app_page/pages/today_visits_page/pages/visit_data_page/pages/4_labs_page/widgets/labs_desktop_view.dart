@@ -39,6 +39,7 @@ class LabsDesktopView extends StatelessWidget {
     required this.isPresetsVisible,
     required this.toogleIsPresetsVisible,
     required this.searchController,
+    this.showInfoHeader = true,
   });
   final Widget infoHeader;
   final PxPiLabs lb;
@@ -57,6 +58,7 @@ class LabsDesktopView extends StatelessWidget {
   final void Function(String id) removePiLab;
   final void Function() toogleIsPresetsVisible;
   final TextEditingController searchController;
+  final bool showInfoHeader;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +67,7 @@ class LabsDesktopView extends StatelessWidget {
         return Column(
           spacing: 8,
           children: [
-            infoHeader,
+            if (showInfoHeader) infoHeader,
             const Divider(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),

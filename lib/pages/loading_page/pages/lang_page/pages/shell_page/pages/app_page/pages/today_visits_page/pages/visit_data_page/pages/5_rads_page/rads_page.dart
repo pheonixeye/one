@@ -18,8 +18,11 @@ import 'package:one/widgets/central_loading.dart';
 import 'package:provider/provider.dart';
 
 class VisitRadsPage extends StatefulWidget {
-  const VisitRadsPage({super.key});
-
+  const VisitRadsPage({
+    super.key,
+    this.showInfoHeader = true,
+  });
+  final bool showInfoHeader;
   @override
   State<VisitRadsPage> createState() => _VisitRadsPageState();
 }
@@ -142,6 +145,7 @@ class _VisitRadsPageState extends State<VisitRadsPage>
                   addPiRad: _addPiRad,
                   removePiRad: _removePiRad,
                   searchController: _searchController,
+                  showInfoHeader: widget.showInfoHeader,
                 );
               }
               //desktop & tablet
@@ -163,6 +167,7 @@ class _VisitRadsPageState extends State<VisitRadsPage>
                 isPresetsVisible: _isPresetsVisible,
                 toogleIsPresetsVisible: _toogleIsPresetsVisible,
                 searchController: _searchController,
+                showInfoHeader: widget.showInfoHeader,
               );
             },
           ),

@@ -37,6 +37,7 @@ class LabsMobileView extends StatelessWidget {
     required this.addPiLab,
     required this.removePiLab,
     required this.searchController,
+    this.showInfoHeader = true,
   });
   final Widget infoHeader;
   final PxPiLabs lb;
@@ -53,6 +54,7 @@ class LabsMobileView extends StatelessWidget {
   final void Function(String id) addPiLab;
   final void Function(String id) removePiLab;
   final TextEditingController searchController;
+  final bool showInfoHeader;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +62,7 @@ class LabsMobileView extends StatelessWidget {
       builder: (context, l, _) {
         return Column(
           children: [
-            infoHeader,
+            if (showInfoHeader) infoHeader,
             Card.outlined(
               elevation: 6,
               child: Padding(
