@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:one/core/api/_api_result.dart';
-import 'package:one/core/api/contracts_api.dart';
-import 'package:one/models/contract.dart';
+import 'package:one/core/api/patient_contracts_api.dart';
+import 'package:one/models/contracts/patient_contract.dart';
 import 'package:one/providers/px_auth.dart';
 import 'package:provider/provider.dart';
 
-class PxContracts extends ChangeNotifier {
-  final ContractsApi api;
+class PxPatientContracts extends ChangeNotifier {
+  final PatientContractsApi api;
   final BuildContext context;
 
-  PxContracts({
+  PxPatientContracts({
     required this.api,
     required this.context,
   }) {
     _init();
   }
 
-  ApiResult<List<Contract>>? _data;
-  ApiResult<List<Contract>>? get data => _data;
+  ApiResult<List<PatientContract>>? _data;
+  ApiResult<List<PatientContract>>? get data => _data;
 
   //TODO: fix later
   /// this function depends on auth which depends on constants
@@ -42,22 +42,25 @@ class PxContracts extends ChangeNotifier {
 
   Future<void> retry() async => await _init();
 
-  Future<void> addNewContract(Contract contract) async {
+  Future<void> addNewContract(PatientContract contract) async {
     await api.addNewContract(contract);
     await _init();
   }
 
-  Future<void> updateContract(String contract_id, Contract updated) async {
+  Future<void> updateContract(
+    String contract_id,
+    PatientContract updated,
+  ) async {
     await api.updateContract(contract_id, updated);
     await _init();
   }
 
-  List<Contract>? _filteredContracts;
-  List<Contract>? get filteredContracts => _filteredContracts;
+  List<PatientContract>? _filteredContracts;
+  List<PatientContract>? get filteredContracts => _filteredContracts;
 
   void filterContracts({String? doc_id}) {
     if (_data != null) {
-      final _contracts = (_data as ApiDataResult<List<Contract>>).data;
+      final _contracts = (_data as ApiDataResult<List<PatientContract>>).data;
       if (doc_id == null) {
         _filteredContracts = _contracts;
       } else {

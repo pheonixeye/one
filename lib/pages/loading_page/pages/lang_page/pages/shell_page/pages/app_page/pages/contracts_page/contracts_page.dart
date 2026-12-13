@@ -4,12 +4,12 @@ import 'package:one/extensions/loc_ext.dart';
 import 'package:one/functions/first_where_or_null.dart';
 import 'package:one/functions/shell_function.dart';
 import 'package:one/models/app_constants/app_permission.dart';
-import 'package:one/models/contract.dart';
+import 'package:one/models/contracts/patient_contract.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/contracts_page/widgets/contract_view_edit_card.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/contracts_page/widgets/create_edit_contract_dialog.dart';
 import 'package:one/providers/px_app_constants.dart';
 import 'package:one/providers/px_auth.dart';
-import 'package:one/providers/px_contracts.dart';
+import 'package:one/providers/px_patient_contracts.dart';
 import 'package:one/providers/px_doctor.dart';
 import 'package:one/providers/px_locale.dart';
 import 'package:one/widgets/central_error.dart';
@@ -24,7 +24,7 @@ class ContractsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer4<PxAppConstants, PxDoctor, PxContracts, PxLocale>(
+    return Consumer4<PxAppConstants, PxDoctor, PxPatientContracts, PxLocale>(
       builder: (context, a, d, c, l, _) {
         while (a.constants == null || d.allDoctors == null || c.data == null) {
           return const CentralLoading();
@@ -53,7 +53,7 @@ class ContractsPage extends StatelessWidget {
                 return;
               }
               //todo: add new form Dialog
-              final _contract = await showDialog<Contract?>(
+              final _contract = await showDialog<PatientContract?>(
                 context: context,
                 builder: (context) {
                   return const CreateEditContractDialog();

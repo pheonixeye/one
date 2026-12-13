@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:one/models/translatable.dart';
 
-class Contract extends Equatable {
+class PatientContract extends Equatable {
   final String id;
   final String doc_id;
   final String name_en;
@@ -10,7 +10,7 @@ class Contract extends Equatable {
   final ContractType contract_type;
   final ContractData contract_data;
 
-  const Contract({
+  const PatientContract({
     required this.id,
     required this.doc_id,
     required this.name_en,
@@ -20,7 +20,7 @@ class Contract extends Equatable {
     required this.contract_data,
   });
 
-  Contract copyWith({
+  PatientContract copyWith({
     String? id,
     String? doc_id,
     String? name_en,
@@ -29,7 +29,7 @@ class Contract extends Equatable {
     ContractType? contract_type,
     ContractData? contract_data,
   }) {
-    return Contract(
+    return PatientContract(
       id: id ?? this.id,
       doc_id: doc_id ?? this.doc_id,
       name_en: name_en ?? this.name_en,
@@ -52,11 +52,11 @@ class Contract extends Equatable {
     };
   }
 
-  factory Contract.fromJson(Map<String, dynamic> map) {
+  factory PatientContract.fromJson(Map<String, dynamic> map) {
     final _contract_type = ContractType.fromDbType(
       map['contract_type'] as String,
     );
-    return Contract(
+    return PatientContract(
       id: map['id'] as String,
       doc_id: map['doc_id'] as String,
       name_en: map['name_en'] as String,

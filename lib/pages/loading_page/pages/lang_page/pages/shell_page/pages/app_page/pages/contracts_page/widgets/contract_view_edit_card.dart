@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:one/extensions/loc_ext.dart';
 import 'package:one/functions/shell_function.dart';
 import 'package:one/models/app_constants/app_permission.dart';
-import 'package:one/models/contract.dart';
+import 'package:one/models/contracts/patient_contract.dart';
 import 'package:one/models/doctor.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/contracts_page/widgets/create_edit_contract_dialog.dart';
 import 'package:one/providers/px_auth.dart';
-import 'package:one/providers/px_contracts.dart';
+import 'package:one/providers/px_patient_contracts.dart';
 import 'package:one/providers/px_locale.dart';
 import 'package:one/widgets/not_permitted_dialog.dart';
 import 'package:one/widgets/prompt_dialog.dart';
@@ -20,12 +20,12 @@ class ContractViewEditCard extends StatelessWidget {
     required this.index,
     required this.doctor,
   });
-  final Contract contract;
+  final PatientContract contract;
   final int index;
   final Doctor? doctor;
   @override
   Widget build(BuildContext context) {
-    return Consumer2<PxContracts, PxLocale>(
+    return Consumer2<PxPatientContracts, PxLocale>(
       builder: (context, c, l, _) {
         return Padding(
           padding: const EdgeInsets.all(8.0),
@@ -109,7 +109,7 @@ class ContractViewEditCard extends StatelessWidget {
                           return;
                         }
 
-                        final _updated = await showDialog<Contract?>(
+                        final _updated = await showDialog<PatientContract?>(
                           context: context,
                           builder: (context) {
                             return CreateEditContractDialog(

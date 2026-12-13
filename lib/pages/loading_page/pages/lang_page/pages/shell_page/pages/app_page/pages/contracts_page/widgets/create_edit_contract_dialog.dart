@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:one/extensions/loc_ext.dart';
-import 'package:one/models/contract.dart';
+import 'package:one/models/contracts/patient_contract.dart';
 import 'package:one/providers/px_auth.dart';
 import 'package:one/providers/px_doctor.dart';
 import 'package:one/providers/px_locale.dart';
@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 
 class CreateEditContractDialog extends StatefulWidget {
   const CreateEditContractDialog({super.key, this.contract});
-  final Contract? contract;
+  final PatientContract? contract;
 
   @override
   State<CreateEditContractDialog> createState() =>
@@ -397,7 +397,7 @@ class _CreateEditContractDialogState extends State<CreateEditContractDialog> {
         ElevatedButton.icon(
           onPressed: () {
             if (formKey.currentState!.validate()) {
-              final _contract = Contract(
+              final _contract = PatientContract(
                 id: widget.contract?.id ?? '',
                 doc_id: _isUserSuperAdmin
                     ? _doc_id ?? ''
