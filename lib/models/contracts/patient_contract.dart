@@ -1,4 +1,7 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
+import 'package:one/extensions/number_translator.dart';
+import 'package:one/extensions/true_false_null_string_handler.dart';
 import 'package:one/models/translatable.dart';
 
 class PatientContract extends Equatable {
@@ -70,6 +73,22 @@ class PatientContract extends Equatable {
     );
   }
 
+  factory PatientContract.notSpecified(String doc_id) {
+    final _ContractType = ContractType.not_specified;
+    return PatientContract(
+      id: '',
+      doc_id: doc_id,
+      name_en: 'No Contract',
+      name_ar: 'بدون تعاقد',
+      is_active: true,
+      contract_type: _ContractType,
+      contract_data: ContractData.fromContractType(
+        type: _ContractType,
+        map: {},
+      ),
+    );
+  }
+
   @override
   bool get stringify => true;
 
@@ -84,6 +103,27 @@ class PatientContract extends Equatable {
       contract_type,
       contract_data,
     ];
+  }
+
+  String summary(bool isEnglish, BuildContext context) {
+    if (isEnglish) {
+      return """
+$name_en
+${is_active ? 'Activated' : 'InActive'}
+${contract_data.forWidgets().entries.map((e) => '${e.value.en} : ${contract_data.toJson()[e.key]}\n')}
+      """
+          .handleBoolAndNull
+          .replaceAll(',', '');
+    } else {
+      return """
+$name_ar
+${is_active ? 'مفعل' : 'غير مفعل'}
+${contract_data.forWidgets().entries.map((e) => '${e.value.ar} : ${contract_data.toJson()[e.key]}\n')}
+       """
+          .toArabicNumber(context)
+          .handleBoolAndNull
+          .replaceAll(',', '');
+    }
   }
 }
 
@@ -119,6 +159,26 @@ enum ContractType {
       'booking_application' => ContractType.booking_application,
       'insurance_company' => ContractType.insurance_company,
       _ => ContractType.not_specified,
+    };
+  }
+
+  Color get getCardColor {
+    return switch (this) {
+      ContractType.not_specified => Colors.blue.shade50,
+
+      ContractType.booking_application => Colors.brown.shade50,
+
+      ContractType.insurance_company => Colors.indigo.shade50,
+    };
+  }
+
+  Color get getCardBorderColor {
+    return switch (this) {
+      ContractType.not_specified => Colors.blue,
+
+      ContractType.booking_application => Colors.brown,
+
+      ContractType.insurance_company => Colors.indigo,
     };
   }
 }

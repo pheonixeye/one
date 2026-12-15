@@ -312,6 +312,8 @@ class PxPatientPortal extends ChangeNotifier {
       clinic_id: '${_selectedClinic?.id}',
       patient_id: '${_patientData?.id}',
       referral_id: _refData.id,
+      //TODO: fix later
+      contract_id: '//TODO:',
       patient_entry_number: _patientEntryNumber ?? 0,
       intday: _selectedSchedule?.intday ?? 0,
       s_m: _selectedShift?.start_min ?? 0,

@@ -668,5 +668,6 @@
     "noDiagnosisRecorded" : "No Diagnosis Recorded",
     "editDrugInfo" : "Edit Drug Info",
     "editDrugDose" : "Edit Drug Dose",
-    "enterDrugDoseAsPerPrescription" : "Enter Drug Dose As Per Prescription"
+    "enterDrugDoseAsPerPrescription" : "Enter Drug Dose As Per Prescription",
+    "pickPatientContract" : "Pick Patient Contract"
 }

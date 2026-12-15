@@ -4,6 +4,7 @@ import 'package:one/extensions/datetime_ext.dart';
 import 'package:one/models/clinic/clinic.dart';
 import 'package:one/models/clinic/clinic_schedule.dart';
 import 'package:one/models/clinic/schedule_shift.dart';
+import 'package:one/models/contracts/patient_contract.dart';
 import 'package:one/models/doctor.dart';
 import 'package:one/models/doctor_items/pi_referral.dart';
 import 'package:one/models/patient.dart';
@@ -15,6 +16,7 @@ class Visit extends Equatable {
   final String clinic_id;
   final String patient_id;
   final String referral_id;
+  final String contract_id;
   final num patient_entry_number;
   final num intday;
   final num s_m;
@@ -34,6 +36,7 @@ class Visit extends Equatable {
     required this.clinic_id,
     required this.patient_id,
     required this.referral_id,
+    required this.contract_id,
     required this.patient_entry_number,
     required this.intday,
     required this.s_m,
@@ -54,6 +57,7 @@ class Visit extends Equatable {
     String? clinic_id,
     String? patient_id,
     String? referral_id,
+    String? contract_id,
     num? patient_entry_number,
     num? intday,
     num? s_m,
@@ -73,6 +77,7 @@ class Visit extends Equatable {
       clinic_id: clinic_id ?? this.clinic_id,
       patient_id: patient_id ?? this.patient_id,
       referral_id: referral_id ?? this.referral_id,
+      contract_id: contract_id ?? this.contract_id,
       patient_entry_number: patient_entry_number ?? this.patient_entry_number,
       intday: intday ?? this.intday,
       s_m: s_m ?? this.s_m,
@@ -96,6 +101,7 @@ class Visit extends Equatable {
       'clinic_id': clinic_id,
       'patient_id': patient_id,
       'referral_id': referral_id,
+      'contract_id': contract_id,
       'patient_entry_number': patient_entry_number,
       'intday': intday,
       's_m': s_m,
@@ -118,6 +124,7 @@ class Visit extends Equatable {
       clinic_id: map['clinic_id'] as String,
       patient_id: map['patient_id'] as String,
       referral_id: map['referral_id'] as String,
+      contract_id: map['contract_id'] as String,
       patient_entry_number: map['patient_entry_number'] as num,
       intday: map['intday'] as num,
       s_m: map['s_m'] as num,
@@ -144,6 +151,7 @@ class Visit extends Equatable {
       clinic_id,
       patient_id,
       referral_id,
+      contract_id,
       patient_entry_number,
       intday,
       s_m,
@@ -172,6 +180,7 @@ class VisitExpanded extends Visit {
     required super.clinic_id,
     required super.patient_id,
     required super.referral_id,
+    required super.contract_id,
     required super.patient_entry_number,
     required super.intday,
     required super.s_m,
@@ -188,16 +197,20 @@ class VisitExpanded extends Visit {
     required this.patient,
     required this.doctor,
     required this.referral,
+    required this.contract,
   });
 
   final Clinic clinic;
   final Doctor doctor;
   final Patient patient;
   final PiReferral referral;
+  final PatientContract contract;
 
   factory VisitExpanded.fromRecordModel(RecordModel record) {
     final map = record.data;
     late PiReferral _referral;
+    late PatientContract _contract;
+    final _doc_id = map['doc_id'] as String;
     try {
       _referral = PiReferral.fromJson(
         record.get<RecordModel>('expand.referral_id').toJson(),
@@ -206,12 +219,21 @@ class VisitExpanded extends Visit {
       _referral = PiReferral.unknown();
     }
 
+    try {
+      _contract = PatientContract.fromJson(
+        record.get<RecordModel>('expand.contract_id').toJson(),
+      );
+    } catch (e) {
+      _contract = PatientContract.notSpecified(_doc_id);
+    }
+
     return VisitExpanded(
       id: map['id'] as String,
-      doc_id: map['doc_id'] as String,
+      doc_id: _doc_id,
       clinic_id: map['clinic_id'] as String,
       patient_id: map['patient_id'] as String,
       referral_id: map['referral_id'] as String,
+      contract_id: map['contract_id'] as String,
       patient_entry_number: map['patient_entry_number'] as num,
       intday: map['intday'] as num,
       s_m: map['s_m'] as num,
@@ -234,6 +256,7 @@ class VisitExpanded extends Visit {
         record.get<RecordModel>('expand.doc_id').toJson(),
       ),
       referral: _referral,
+      contract: _contract,
     );
   }
 

@@ -1962,4 +1962,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get enterDrugDoseAsPerPrescription =>
       'ادخل جرعة الدواء كما في الروشتة';
+
+  @override
+  String get pickPatientContract => 'اختر تعاقد المريض';
 }

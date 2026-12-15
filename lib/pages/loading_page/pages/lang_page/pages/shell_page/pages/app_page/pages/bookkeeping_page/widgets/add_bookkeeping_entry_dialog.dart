@@ -211,6 +211,7 @@ class _AddBookkeepingEntryDialogState extends State<AddBookkeepingEntryDialog> {
                 auto_add: false,
                 created: DateTime.now(),
                 visit_id: '',
+                contract_id: '',
                 visit_date: null,
                 visit_data_id: '',
                 patient_id: '',

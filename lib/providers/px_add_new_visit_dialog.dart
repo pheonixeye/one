@@ -5,6 +5,7 @@ import 'package:one/models/app_constants/visit_type.dart';
 import 'package:one/models/clinic/clinic.dart';
 import 'package:one/models/clinic/clinic_schedule.dart';
 import 'package:one/models/clinic/schedule_shift.dart';
+import 'package:one/models/contracts/patient_contract.dart';
 import 'package:one/models/doctor.dart';
 import 'package:one/models/doctor_items/pi_referral.dart';
 import 'package:one/providers/px_app_constants.dart';
@@ -80,6 +81,9 @@ class PxAddNewVisitDialog extends ChangeNotifier {
   PiReferral? _referral;
   PiReferral? get referral => _referral;
 
+  PatientContract? _contract;
+  PatientContract? get contract => _contract;
+
   late VisitType? _visitType = context.read<PxAppConstants>().consultation;
   VisitType? get visitType => _visitType;
 
@@ -133,6 +137,11 @@ class PxAddNewVisitDialog extends ChangeNotifier {
 
   void selectReferral(PiReferral? value) {
     _referral = value;
+    notifyListeners();
+  }
+
+  void selectPatientContract(PatientContract? value) {
+    _contract = value;
     notifyListeners();
   }
 

@@ -107,8 +107,8 @@ class VisitReferralRow extends StatelessWidget {
                               }
                               await v.updateVisit(
                                 visit: visit,
-                                key: 'visit_status',
-                                value: e.name_en,
+                                key: 'referral_id',
+                                value: e.id,
                               );
                             },
                           );

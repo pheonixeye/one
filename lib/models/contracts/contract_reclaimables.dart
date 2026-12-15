@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 ///visits and amount to be collected or paid
 class ContractReclaimables extends Equatable {
   final String id;
+
   const ContractReclaimables({
     required this.id,
   });

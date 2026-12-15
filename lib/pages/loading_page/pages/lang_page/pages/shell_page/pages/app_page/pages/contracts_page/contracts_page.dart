@@ -26,7 +26,9 @@ class ContractsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer4<PxAppConstants, PxDoctor, PxPatientContracts, PxLocale>(
       builder: (context, a, d, c, l, _) {
-        while (a.constants == null || d.allDoctors == null || c.data == null) {
+        while (a.constants == null ||
+            d.allDoctors == null ||
+            c.patientContracts == null) {
           return const CentralLoading();
         }
         //@permission
@@ -138,13 +140,13 @@ class ContractsPage extends StatelessWidget {
               Expanded(
                 child: Builder(
                   builder: (context) {
-                    while (c.data == null || d.allDoctors == null) {
+                    while (c.patientContracts == null || d.allDoctors == null) {
                       return const CentralLoading();
                     }
 
-                    while (c.data is ApiErrorResult) {
+                    while (c.patientContracts is ApiErrorResult) {
                       return CentralError(
-                        code: (c.data as ApiErrorResult).errorCode,
+                        code: (c.patientContracts as ApiErrorResult).errorCode,
                         toExecute: c.retry,
                       );
                     }

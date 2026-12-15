@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:one/core/logic/client_notification_formatter_sender.dart';
 import 'package:one/extensions/visit_ext.dart';
 import 'package:one/functions/shell_function.dart';
@@ -21,22 +22,74 @@ class VisitTypeRow extends StatelessWidget {
     return Consumer3<PxAppConstants, PxVisits, PxLocale>(
       builder: (context, a, v, l, _) {
         return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8.0,
-              ),
-              child: const Icon(Icons.person),
-            ),
-            Expanded(
-              child: Text(
-                visit.patient.name,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8.0,
+                      ),
+                      child: const Icon(Icons.person),
+                    ),
+                    Text(
+                      visit.patient.name,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: 100,
+                  ),
+                  child: Tooltip(
+                    message: visit.contract.summary(l.isEnglish, context),
+                    child: Card.outlined(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadiusGeometry.circular(12),
+                        side: BorderSide(
+                          color:
+                              visit.contract.contract_type.getCardBorderColor,
+                        ),
+                      ),
+                      color: visit.contract.contract_type.getCardColor,
+                      child: Padding(
+                        padding: const EdgeInsets.all(4.0),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 4,
+                          children: [
+                            const Icon(
+                              FontAwesomeIcons.at,
+                              size: 12,
+                            ),
+                            Text(
+                              l.isEnglish
+                                  ? visit.contract.name_en
+                                  : visit.contract.name_ar,
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
+
+            SizedBox(width: 4),
+
             if (visit.comments.isNotEmpty)
               Tooltip(
                 message: visit.comments,
@@ -47,6 +100,7 @@ class VisitTypeRow extends StatelessWidget {
                 ),
               ),
             //visit type toggle
+            const Spacer(),
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: 8.0,

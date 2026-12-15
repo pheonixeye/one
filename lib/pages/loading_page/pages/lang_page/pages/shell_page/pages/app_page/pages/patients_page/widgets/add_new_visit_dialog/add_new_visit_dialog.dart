@@ -6,6 +6,7 @@ import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/ap
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/patients_page/widgets/add_new_visit_dialog/widgets/clinic_schedule_picker.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/patients_page/widgets/add_new_visit_dialog/widgets/comments_picker.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/patients_page/widgets/add_new_visit_dialog/widgets/doctor_picker.dart';
+import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/patients_page/widgets/add_new_visit_dialog/widgets/patient_contract_picker.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/patients_page/widgets/add_new_visit_dialog/widgets/progress_status_picker.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/patients_page/widgets/add_new_visit_dialog/widgets/referral_picker.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/patients_page/widgets/add_new_visit_dialog/widgets/schedule_shift_picker.dart';
@@ -122,6 +123,8 @@ class AddNewVisitDialog extends StatelessWidget {
 
                   const ProgressStatusPicker(),
 
+                  const PatientContractPicker(),
+
                   if (context.read<PxAuth>().isUserNotDoctor &&
                       s.doctor == null)
                     SizedBox(
@@ -195,6 +198,7 @@ class AddNewVisitDialog extends StatelessWidget {
                           : context.read<PxAuth>().doc_id,
                       visit_date: s.visitDate!,
                       referral_id: s.referral!.id,
+                      contract_id: s.contract!.id,
                       patient_entry_number: _nextEntryNumber,
                       visit_status: s.visitStatus!.name_en,
                       visit_type: s.visitType!.name_en,

@@ -19,8 +19,8 @@ class VisitStatusRow extends StatelessWidget {
   final VisitExpanded visit;
   @override
   Widget build(BuildContext context) {
-    return Consumer3<PxAppConstants, PxVisits, PxLocale>(
-      builder: (context, a, v, l, _) {
+    return Consumer2<PxVisits, PxLocale>(
+      builder: (context, v, l, _) {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -52,8 +52,9 @@ class VisitStatusRow extends StatelessWidget {
                 ),
                 itemBuilder: (context) {
                   return [
-                    ...a.visitStatuses.map((e) {
-                      final _enabled = e.name_en != visit.visit_status;
+                    ...VisitStatusEnum.values.map((e) {
+                      print(e);
+                      final _enabled = e.en != visit.visit_status;
                       return PopupMenuItem(
                         mouseCursor: _enabled
                             ? SystemMouseCursors.click
@@ -65,7 +66,7 @@ class VisitStatusRow extends StatelessWidget {
                               borderRadius: BorderRadiusGeometry.circular(12),
                               side: BorderSide(
                                 color: VisitStatusEnum.member(
-                                  e.name_en,
+                                  e.en,
                                 ).getCardBorderColor,
                               ),
                             ),
@@ -74,7 +75,7 @@ class VisitStatusRow extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.all(4.0),
                               child: Text(
-                                l.isEnglish ? e.name_en : e.name_ar,
+                                l.isEnglish ? e.en : e.ar,
                                 style: TextStyle(
                                   fontSize: 12,
                                 ),
@@ -107,7 +108,7 @@ class VisitStatusRow extends StatelessWidget {
                               await v.updateVisit(
                                 visit: visit,
                                 key: 'visit_status',
-                                value: e.name_en,
+                                value: e.en,
                               );
                               if (context.mounted) {
                                 //todo: Notify FCM to Org Members visit Type Changed
@@ -127,7 +128,7 @@ class VisitStatusRow extends StatelessWidget {
                                         [],
                                     visit_date: visit.visit_date,
                                     visit_status: visit.visit_status,
-                                    new_visit_status: e.name_en,
+                                    new_visit_status: e.en,
                                     patient_name: visit.patient.name,
                                     doctor_name: visit.doctor.name_en,
                                   )

@@ -17,6 +17,7 @@ class BookkeepingItem extends Equatable {
   final bool auto_add;
   final DateTime created;
   final String visit_id;
+  final String contract_id;
   final DateTime? visit_date;
   final String visit_data_id;
   final String procedure_id;
@@ -37,6 +38,7 @@ class BookkeepingItem extends Equatable {
     required this.auto_add,
     required this.created,
     required this.visit_id,
+    required this.contract_id,
     required this.visit_date,
     required this.visit_data_id,
     required this.procedure_id,
@@ -58,6 +60,7 @@ class BookkeepingItem extends Equatable {
     bool? auto_add,
     DateTime? created,
     String? visit_id,
+    String? contract_id,
     DateTime? visit_date,
     String? visit_data_id,
     String? procedure_id,
@@ -77,6 +80,7 @@ class BookkeepingItem extends Equatable {
       auto_add: auto_add ?? this.auto_add,
       created: created ?? this.created,
       visit_id: visit_id ?? this.visit_id,
+      contract_id: contract_id ?? this.contract_id,
       visit_date: visit_date ?? this.visit_date,
       visit_data_id: visit_data_id ?? this.visit_data_id,
       procedure_id: procedure_id ?? this.procedure_id,
@@ -99,6 +103,7 @@ class BookkeepingItem extends Equatable {
       'auto_add': auto_add,
       'created': created.toIso8601String(),
       'visit_id': visit_id,
+      'contract_id': contract_id,
       'visit_date': visit_date?.toIso8601String(),
       'visit_data_id': visit_data_id,
       'procedure_id': procedure_id,
@@ -122,6 +127,7 @@ class BookkeepingItem extends Equatable {
       auto_add: map['auto_add'] as bool,
       created: DateTime.parse(map['created'] as String),
       visit_id: map['visit_id'] as String,
+      contract_id: map['contract_id'] as String,
       visit_date: DateTime.tryParse(map['visit_date'] as String),
       visit_data_id: map['visit_data_id'] as String,
       procedure_id: map['procedure_id'] as String,
@@ -159,6 +165,7 @@ class BookkeepingItem extends Equatable {
       auto_add,
       created,
       visit_id,
+      contract_id,
       visit_date,
       visit_data_id,
       procedure_id,

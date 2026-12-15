@@ -8,6 +8,9 @@ import 'package:one/models/bookkeeping/bookkeeping_item.dart';
 
 @PbData()
 class BookkeepingApi {
+  //TODO: change api to handle all reportings
+  //TODO: patient contracts && doctor contracts
+  //TODO: contract reclaimables && doctor reclaimables
   BookkeepingApi({this.visit_id});
   final String? visit_id;
 

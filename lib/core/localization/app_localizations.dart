@@ -3841,6 +3841,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter Drug Dose As Per Prescription'**
   String get enterDrugDoseAsPerPrescription;
+
+  /// No description provided for @pickPatientContract.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick Patient Contract'**
+  String get pickPatientContract;
 }
 
 class _AppLocalizationsDelegate

@@ -155,6 +155,7 @@ class _AddRemoveDiscountDialogState extends State<AddRemoveDiscountDialog> {
                 visit_id: widget.visit.id,
                 visit_date: widget.visit.visit_date,
                 visit_data_id: '',
+                contract_id: widget.visit.contract_id,
                 patient_id: widget.visit.patient_id,
                 procedure_id: '',
                 supply_movement_id: '',

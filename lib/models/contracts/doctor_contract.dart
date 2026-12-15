@@ -8,6 +8,7 @@ class DoctorContract extends Equatable {
   final DateTime contract_date;
   final DoctorContractType type;
   final DoctorContractData contract_data;
+  final bool is_active;
 
   const DoctorContract({
     required this.id,
@@ -15,6 +16,7 @@ class DoctorContract extends Equatable {
     required this.contract_date,
     required this.type,
     required this.contract_data,
+    required this.is_active,
   });
 
   DoctorContract copyWith({
@@ -23,6 +25,7 @@ class DoctorContract extends Equatable {
     DateTime? contract_date,
     DoctorContractType? type,
     DoctorContractData? contract_data,
+    bool? is_active,
   }) {
     return DoctorContract(
       id: id ?? this.id,
@@ -30,6 +33,7 @@ class DoctorContract extends Equatable {
       contract_date: contract_date ?? this.contract_date,
       type: type ?? this.type,
       contract_data: contract_data ?? this.contract_data,
+      is_active: is_active ?? this.is_active,
     );
   }
 
@@ -40,6 +44,7 @@ class DoctorContract extends Equatable {
       'contract_date': contract_date.toIso8601String(),
       'type': type.i,
       'contract_data': contract_data.toJson(),
+      'is_active': is_active,
     };
   }
 
@@ -54,6 +59,7 @@ class DoctorContract extends Equatable {
         type: type,
         data: map['contract_data'] as Map<String, dynamic>,
       ),
+      is_active: map['is_active'] as bool,
     );
   }
 
@@ -68,6 +74,7 @@ class DoctorContract extends Equatable {
       contract_date,
       type,
       contract_data,
+      is_active,
     ];
   }
 }

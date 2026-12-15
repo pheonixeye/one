@@ -1970,4 +1970,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get enterDrugDoseAsPerPrescription =>
       'Enter Drug Dose As Per Prescription';
+
+  @override
+  String get pickPatientContract => 'Pick Patient Contract';
 }

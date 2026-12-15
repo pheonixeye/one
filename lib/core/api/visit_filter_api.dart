@@ -9,7 +9,8 @@ import 'package:one/errors/code_to_error.dart';
 class VisitFilterApi {
   static const String collection = 'visits';
 
-  static const String _expand = 'doc_id, clinic_id, patient_id, referral_id';
+  static const String _expand =
+      'doc_id, clinic_id, patient_id, referral_id, contract_id';
 
   Future<ApiResult<List<VisitExpanded>>> fetctVisitsOfDateRange({
     required String from,

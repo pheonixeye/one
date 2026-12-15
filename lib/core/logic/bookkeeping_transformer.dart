@@ -9,6 +9,7 @@ import 'package:one/models/visit_data/visit_data.dart';
 import 'package:one/models/visits/visit.dart';
 
 class BookkeepingTransformer {
+  //TODO: add patient contracts implementation
   BookkeepingTransformer({
     required this.item_id,
     required this.collection_id,
@@ -29,6 +30,7 @@ class BookkeepingTransformer {
     VisitExpanded visit, [
     String? visit_data_id,
   ]) {
+    //TODO: implementation needs to be refactored to handle patient contracts
     late double _bk_item_amount;
 
     if (visit.visit_status == _not_attended_id) {
@@ -62,6 +64,7 @@ class BookkeepingTransformer {
       patient_id: visit.patient_id,
       procedure_id: '',
       supply_movement_id: '',
+      contract_id: visit.contract_id,
     );
 
     return _item;
@@ -72,6 +75,8 @@ class BookkeepingTransformer {
     VisitExpanded updated_visit,
   ) {
     //TODO: error prone logic - needs to improve by a long shot
+
+    //TODO: implementation needs to be refactored to handle contracts
     BookkeepingName _item_name = BookkeepingName.visit_no_update;
     late final String _type;
     double _bk_item_amount = 0;
@@ -189,6 +194,7 @@ class BookkeepingTransformer {
       patient_id: updated_visit.patient_id,
       procedure_id: '',
       supply_movement_id: '',
+      contract_id: updated_visit.contract_id,
     );
 
     return _item;
@@ -222,6 +228,7 @@ class BookkeepingTransformer {
       patient_id: visit_data.patient.id,
       procedure_id: procedure.id,
       supply_movement_id: '',
+      contract_id: '',
     );
 
     return _item;
@@ -255,6 +262,7 @@ class BookkeepingTransformer {
       patient_id: visit_data.patient.id,
       procedure_id: procedure.id,
       supply_movement_id: '',
+      contract_id: '',
     );
 
     return _item;
@@ -310,6 +318,7 @@ class BookkeepingTransformer {
       patient_id: '',
       procedure_id: '',
       supply_movement_id: supplyMovement.id,
+      contract_id: '',
     );
 
     return _item;
@@ -343,6 +352,7 @@ class BookkeepingTransformer {
       patient_id: supplyMovement.visit?.patient_id ?? '',
       procedure_id: '',
       supply_movement_id: supplyMovement.id,
+      contract_id: '',
     );
 
     return _item;
@@ -376,6 +386,7 @@ class BookkeepingTransformer {
       patient_id: supplyMovement.visit?.patient_id ?? '',
       procedure_id: '',
       supply_movement_id: supplyMovement.id,
+      contract_id: '',
     );
 
     return _item;
