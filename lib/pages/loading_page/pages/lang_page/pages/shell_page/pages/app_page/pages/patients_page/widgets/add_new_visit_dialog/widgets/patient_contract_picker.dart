@@ -30,6 +30,50 @@ class PatientContractPicker extends StatelessWidget {
                   child: Column(
                     spacing: 0,
                     children: [
+                      if (s.doctor != null)
+                        ...[PatientContract.notSpecified(s.doctor!.id)].map((
+                          e,
+                        ) {
+                          bool _isSelected = e == s.contract;
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4.0),
+                            child: RadioListTile<PatientContract>(
+                              shape: s.tileBorder(_isSelected),
+                              selected: _isSelected,
+                              enabled: e.is_active,
+                              tileColor: s.unSelectedColor,
+                              selectedTileColor: s.selectedColor,
+                              title: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    l.isEnglish ? e.name_en : e.name_ar,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Card.outlined(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius:
+                                          BorderRadiusGeometry.circular(
+                                            12,
+                                          ),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(2.0),
+                                      child: Text(
+                                        l.isEnglish
+                                            ? e.contract_type.name_en
+                                            : e.contract_type.name_ar,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              controlAffinity: ListTileControlAffinity.leading,
+                              value: e,
+                            ),
+                          );
+                        }),
                       if (s.clinic != null && c.patientContracts != null)
                         ...c.patientContracts!.map((e) {
                           bool _isSelected = e == s.contract;

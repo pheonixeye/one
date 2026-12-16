@@ -81,18 +81,18 @@ class PxAddNewVisitDialog extends ChangeNotifier {
   PiReferral? _referral;
   PiReferral? get referral => _referral;
 
-  PatientContract? _contract;
+  PatientContract? _contract = PatientContract.notSpecified('');
   PatientContract? get contract => _contract;
 
   late VisitType? _visitType = context.read<PxAppConstants>().consultation;
   VisitType? get visitType => _visitType;
 
-  late VisitStatus? _visitStatus = context.read<PxAppConstants>().notAttended;
+  late VisitStatus? _visitStatus = context.read<PxAppConstants>().attended;
   VisitStatus? get visitStatus => _visitStatus;
 
   late PatientProgressStatus? _patientProgressStatus = context
       .read<PxAppConstants>()
-      .has_not_attended_yet;
+      .in_waiting;
   PatientProgressStatus? get patientProgressStatus => _patientProgressStatus;
 
   void selectClinic(Clinic? value) {

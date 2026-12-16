@@ -4,6 +4,47 @@ import 'package:one/models/bookkeeping/bookkeeping_direction.dart';
 import 'package:one/models/patient.dart';
 import 'package:pocketbase/pocketbase.dart';
 
+enum BookkeepingItemStatus {
+  not_specified(
+    en: 'Not Specified',
+    ar: 'غير محدد',
+  ),
+  collected(
+    en: 'Collected',
+    ar: 'تم التحصيل',
+  ),
+  to_be_collected(
+    en: 'To Be Collected',
+    ar: 'لم يتم التحصيل',
+  ),
+  paid(
+    en: 'Paid',
+    ar: 'تم الدفع',
+  ),
+  to_be_paid(
+    en: 'To Be Paid',
+    ar: 'لم يتم الدفع',
+  );
+
+  const BookkeepingItemStatus({
+    required this.en,
+    required this.ar,
+  });
+
+  final String en;
+  final String ar;
+
+  factory BookkeepingItemStatus.fromString(String value) {
+    return switch (value) {
+      'collected' => collected,
+      'to_be_collected' => to_be_collected,
+      'paid' => paid,
+      'to_be_paid' => to_be_paid,
+      _ => not_specified,
+    };
+  }
+}
+
 class BookkeepingItem extends Equatable {
   final String id;
   final String item_name;
@@ -24,6 +65,8 @@ class BookkeepingItem extends Equatable {
   final String patient_id;
   final String supply_movement_id;
   final Patient? patient;
+  final BookkeepingItemStatus status;
+  final DateTime? due_date;
 
   const BookkeepingItem({
     required this.id,
@@ -45,6 +88,8 @@ class BookkeepingItem extends Equatable {
     required this.patient_id,
     required this.supply_movement_id,
     this.patient,
+    required this.status,
+    required this.due_date,
   });
 
   BookkeepingItem copyWith({
@@ -66,6 +111,9 @@ class BookkeepingItem extends Equatable {
     String? procedure_id,
     String? patient_id,
     String? supply_movement_id,
+    Patient? patient,
+    BookkeepingItemStatus? status,
+    DateTime? due_date,
   }) {
     return BookkeepingItem(
       id: id ?? this.id,
@@ -86,6 +134,9 @@ class BookkeepingItem extends Equatable {
       procedure_id: procedure_id ?? this.procedure_id,
       patient_id: patient_id ?? this.patient_id,
       supply_movement_id: supply_movement_id ?? this.supply_movement_id,
+      patient: patient ?? this.patient,
+      status: status ?? this.status,
+      due_date: due_date ?? this.due_date,
     );
   }
 
@@ -110,6 +161,8 @@ class BookkeepingItem extends Equatable {
       'patient_id': patient_id,
       'supply_movement_id': supply_movement_id,
       'patient': patient?.toJson(),
+      'status': status.en,
+      'due_date': due_date?.toIso8601String(),
     };
   }
 
@@ -137,6 +190,8 @@ class BookkeepingItem extends Equatable {
           (map['patient'] == null || map['patient'].isEmpty) //HACK
           ? null
           : Patient.fromJson(map['patient'] as Map<String, dynamic>),
+      status: BookkeepingItemStatus.fromString(map['status'] as String),
+      due_date: DateTime.tryParse(map['due_date'] as String),
     );
   }
 
@@ -172,6 +227,8 @@ class BookkeepingItem extends Equatable {
       patient_id,
       supply_movement_id,
       patient,
+      status,
+      due_date,
     ];
   }
 }

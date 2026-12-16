@@ -1973,4 +1973,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickPatientContract => 'Pick Patient Contract';
+
+  @override
+  String get dueDate => 'Due Date';
+
+  @override
+  String get bkStatus => 'Transaction Status';
 }

@@ -3847,6 +3847,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick Patient Contract'**
   String get pickPatientContract;
+
+  /// No description provided for @dueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due Date'**
+  String get dueDate;
+
+  /// No description provided for @bkStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Status'**
+  String get bkStatus;
 }
 
 class _AppLocalizationsDelegate

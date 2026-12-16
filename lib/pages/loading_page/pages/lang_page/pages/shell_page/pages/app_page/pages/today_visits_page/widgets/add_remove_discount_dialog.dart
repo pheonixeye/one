@@ -159,6 +159,15 @@ class _AddRemoveDiscountDialogState extends State<AddRemoveDiscountDialog> {
                 patient_id: widget.visit.patient_id,
                 procedure_id: '',
                 supply_movement_id: '',
+                due_date: DateTime.now(),
+                status: switch (widget.direction) {
+                  BookkeepingDirection.IN => BookkeepingItemStatus.collected,
+
+                  BookkeepingDirection.OUT => BookkeepingItemStatus.paid,
+
+                  BookkeepingDirection.NONE =>
+                    BookkeepingItemStatus.not_specified,
+                },
               );
               //pop with null to avoid an extra useless request
 

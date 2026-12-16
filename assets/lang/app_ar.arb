@@ -668,5 +668,7 @@
     "editDrugInfo" : "تعديل بيانات الدواء",
     "editDrugDose" : "تعديل جرعة الدواء",
     "enterDrugDoseAsPerPrescription" : "ادخل جرعة الدواء كما في الروشتة",
-    "pickPatientContract" : "اختر تعاقد المريض"
+    "pickPatientContract" : "اختر تعاقد المريض",
+    "dueDate" : "تاريخ الاستحقاق",
+    "bkStatus" : "حالة العملية"
 }

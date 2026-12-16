@@ -2,6 +2,7 @@ import 'package:one/extensions/datetime_ext.dart';
 import 'package:one/models/bookkeeping/bookkeeping_direction.dart';
 import 'package:one/models/bookkeeping/bookkeeping_item.dart';
 import 'package:one/models/bookkeeping/bookkeeping_name.dart';
+import 'package:one/models/contracts/patient_contract.dart';
 import 'package:one/models/doctor_items/pi_procedure.dart';
 import 'package:one/models/supplies/supply_movement.dart';
 import 'package:one/models/supplies/supply_movement_type.dart';
@@ -31,21 +32,43 @@ class BookkeepingTransformer {
     String? visit_data_id,
   ]) {
     //TODO: implementation needs to be refactored to handle patient contracts
-    late double _bk_item_amount;
+    late num _bk_item_amount;
 
     if (visit.visit_status == _not_attended_id) {
       _bk_item_amount = 0;
     } else {
+      //@Consultation
       if (visit.visit_type == _consultation_id) {
-        _bk_item_amount = visit.clinic.consultation_fees.toDouble();
+        _bk_item_amount = switch (visit.contract.contract_type) {
+          //@no Contract
+          ContractType.not_specified => visit.clinic.followup_fees,
+
+          ContractType.booking_application =>
+            visit.contract.contract_data.calculateConsultationFees(),
+
+          ContractType.insurance_company => throw UnimplementedError(),
+        };
       }
+      //@FollowUp
       if (visit.visit_type == _followup_id) {
-        _bk_item_amount = visit.clinic.followup_fees.toDouble();
+        _bk_item_amount = switch (visit.contract.contract_type) {
+          //@no Contract
+          ContractType.not_specified => visit.clinic.followup_fees,
+
+          ContractType.booking_application =>
+            visit.contract.contract_data.calculateFollowUpFees(),
+
+          ContractType.insurance_company => throw UnimplementedError(),
+        };
       }
+      //@Procedure
       if (visit.visit_type == _procedure_id) {
+        //TODO: handle procedures for clinics like dentists & dermatology
         _bk_item_amount = visit.clinic.procedure_fees.toDouble();
       }
     }
+
+    //TODO: should generate multiple items per visit in case of contracts
     final _item = BookkeepingItem(
       id: '',
       item_name: BookkeepingName.visit_create.name,
@@ -223,12 +246,14 @@ class BookkeepingTransformer {
       auto_add: true,
       created: DateTime.now(),
       visit_id: visit_data.visit_id,
-      visit_date: DateTime.now().unTimed, //TODO:
+      visit_date: visit_data.visit?.visit_date ?? DateTime.now().unTimed,
       visit_data_id: visit_data.id,
       patient_id: visit_data.patient.id,
       procedure_id: procedure.id,
       supply_movement_id: '',
       contract_id: '',
+      due_date: null,
+      status: BookkeepingItemStatus.collected,
     );
 
     return _item;
@@ -257,12 +282,14 @@ class BookkeepingTransformer {
       auto_add: true,
       created: DateTime.now(),
       visit_id: visit_data.visit_id,
-      visit_date: DateTime.now().unTimed, //TODO:
+      visit_date: visit_data.visit?.visit_date ?? DateTime.now().unTimed,
       visit_data_id: visit_data.id,
       patient_id: visit_data.patient.id,
       procedure_id: procedure.id,
       supply_movement_id: '',
       contract_id: '',
+      due_date: null,
+      status: BookkeepingItemStatus.paid,
     );
 
     return _item;
@@ -299,6 +326,16 @@ class BookkeepingTransformer {
       SupplyMovementType.IN_IN => 0,
     };
 
+    final BookkeepingItemStatus status = switch (SupplyMovementType.fromString(
+      supplyMovement.movement_type,
+    )) {
+      SupplyMovementType.OUT_IN => BookkeepingItemStatus.paid,
+
+      SupplyMovementType.IN_OUT => BookkeepingItemStatus.collected,
+
+      SupplyMovementType.IN_IN => BookkeepingItemStatus.not_specified,
+    };
+
     final _item = BookkeepingItem(
       id: '',
       item_name: _item_name.name,
@@ -313,12 +350,14 @@ class BookkeepingTransformer {
       auto_add: true,
       created: DateTime.now(),
       visit_id: '',
-      visit_date: null, //TODO:
+      visit_date: null,
       visit_data_id: '',
       patient_id: '',
       procedure_id: '',
       supply_movement_id: supplyMovement.id,
       contract_id: '',
+      due_date: null,
+      status: status,
     );
 
     return _item;
@@ -353,6 +392,8 @@ class BookkeepingTransformer {
       procedure_id: '',
       supply_movement_id: supplyMovement.id,
       contract_id: '',
+      due_date: null,
+      status: BookkeepingItemStatus.collected,
     );
 
     return _item;
@@ -387,6 +428,8 @@ class BookkeepingTransformer {
       procedure_id: '',
       supply_movement_id: supplyMovement.id,
       contract_id: '',
+      due_date: null,
+      status: BookkeepingItemStatus.paid,
     );
 
     return _item;

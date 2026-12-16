@@ -1965,4 +1965,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pickPatientContract => 'اختر تعاقد المريض';
+
+  @override
+  String get dueDate => 'تاريخ الاستحقاق';
+
+  @override
+  String get bkStatus => 'حالة العملية';
 }

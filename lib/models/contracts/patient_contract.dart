@@ -96,7 +96,7 @@ class PatientContract extends Equatable {
   List<Object> get props {
     return [
       id,
-      doc_id,
+      // doc_id,
       name_en,
       name_ar,
       is_active,
@@ -198,6 +198,8 @@ abstract class ContractData with EquatableMixin {
         is_fixed_fees: map['is_fixed_fees'],
         application_fees: map['application_fees'],
         application_percentage: map['application_percentage'],
+        app_collects_fees_on_followups: map['app_collects_fees_on_followups'],
+        due_date_day: map['due_date_day'],
       ),
       ContractType.insurance_company => ContractDataInsuranceCompany(
         consultation_fees: map['consultation_fees'],
@@ -220,6 +222,26 @@ abstract class ContractData with EquatableMixin {
     required String key,
     required dynamic value,
   });
+
+  num calculateConsultationFees([num? fees]);
+
+  num calculateFollowUpFees([num? fees]);
+
+  num calculateFeesToBePaidConsultation([num? fees]);
+
+  num calculateFeesToBePaidFollowUp([num? fees]);
+
+  num calculateFeesToBeCollectedConsultation([num? fees]);
+
+  num calculateFeesToBeCollectedFollowUp([num? fees]);
+
+  num calculateFeesCollectedConsultation([num? fees]);
+
+  num calculateFeesCollectedFollowUp([num? fees]);
+
+  num calculateFeesPaidConsultation([num? fees]);
+
+  num calculateFeesPaidFollowUp([num? fees]);
 }
 
 class ContractDataNotSpecified extends ContractData {
@@ -243,30 +265,83 @@ class ContractDataNotSpecified extends ContractData {
   }) {
     return ContractDataNotSpecified();
   }
+
+  @override
+  num calculateConsultationFees([num? fees]) {
+    return fees ?? 0;
+  }
+
+  @override
+  num calculateFeesCollectedConsultation([num? fees]) {
+    return fees ?? 0;
+  }
+
+  @override
+  num calculateFeesCollectedFollowUp([num? fees]) {
+    return fees ?? 0;
+  }
+
+  @override
+  num calculateFeesPaidConsultation([num? fees]) {
+    return fees ?? 0;
+  }
+
+  @override
+  num calculateFeesPaidFollowUp([num? fees]) {
+    return fees ?? 0;
+  }
+
+  @override
+  num calculateFeesToBeCollectedConsultation([num? fees]) {
+    return fees ?? 0;
+  }
+
+  @override
+  num calculateFeesToBeCollectedFollowUp([num? fees]) {
+    return fees ?? 0;
+  }
+
+  @override
+  num calculateFeesToBePaidConsultation([num? fees]) {
+    return fees ?? 0;
+  }
+
+  @override
+  num calculateFeesToBePaidFollowUp([num? fees]) {
+    return fees ?? 0;
+  }
+
+  @override
+  num calculateFollowUpFees([num? fees]) {
+    return fees ?? 0;
+  }
 }
 
 class ContractDataBookingApplication extends ContractData {
   final num? consultation_fees;
   final num? followup_fees;
   final bool? is_fixed_fees;
+  final bool? app_collects_fees_on_followups;
   final num? application_fees;
   final num? application_percentage;
+  final num? due_date_day;
 
   ContractDataBookingApplication({
     required this.consultation_fees,
     required this.followup_fees,
     required this.is_fixed_fees,
+    required this.app_collects_fees_on_followups,
+    required this.due_date_day,
     this.application_fees,
     this.application_percentage,
   });
-  // : assert(
-  //          application_fees != null || application_percentage != null,
-  //          'Either Fees Or Percentage Must Be Set.',
-  //        )
+
   @override
   List<Object?> get props => [
     consultation_fees,
     followup_fees,
+    app_collects_fees_on_followups,
+    due_date_day,
     is_fixed_fees,
     application_fees,
     application_percentage,
@@ -277,6 +352,8 @@ class ContractDataBookingApplication extends ContractData {
     num? consultation_fees,
     num? followup_fees,
     bool? is_fixed_fees,
+    bool? app_collects_fees_on_followups,
+    num? due_date_day,
     num? application_fees,
     num? application_percentage,
   }) {
@@ -284,7 +361,10 @@ class ContractDataBookingApplication extends ContractData {
       consultation_fees: consultation_fees ?? this.consultation_fees,
       followup_fees: followup_fees ?? this.followup_fees,
       is_fixed_fees: is_fixed_fees ?? this.is_fixed_fees,
+      app_collects_fees_on_followups:
+          app_collects_fees_on_followups ?? this.app_collects_fees_on_followups,
       application_fees: application_fees ?? this.application_fees,
+      due_date_day: due_date_day ?? this.due_date_day,
       application_percentage:
           application_percentage ?? this.application_percentage,
     );
@@ -298,19 +378,27 @@ class ContractDataBookingApplication extends ContractData {
       'is_fixed_fees': is_fixed_fees,
       'application_fees': application_fees,
       'application_percentage': application_percentage,
+      'app_collects_fees_on_followups': app_collects_fees_on_followups,
+      'due_date_day': due_date_day,
     };
   }
 
   factory ContractDataBookingApplication.fromJson(Map<String, dynamic> map) {
     return ContractDataBookingApplication(
+      //TODO: need to handle consultations and fu with both fixed and %
       consultation_fees: map['consultation_fees'] as num?,
       followup_fees: map['followup_fees'] as num?,
       is_fixed_fees: map['is_fixed_fees'] as bool?,
+      app_collects_fees_on_followups:
+          map['app_collects_fees_on_followups'] as bool?,
       application_fees: map['application_fees'] != null
           ? map['application_fees'] as num?
           : null,
       application_percentage: map['application_percentage'] != null
           ? map['application_percentage'] as num?
+          : null,
+      due_date_day: map['due_date_day'] != null
+          ? map['due_date_day'] as num?
           : null,
     );
   }
@@ -342,6 +430,11 @@ class ContractDataBookingApplication extends ContractData {
       ar: 'منصة الحجز تتعامل بسعر ثابت و ليس نسبة',
       type: bool,
     ),
+    'app_collects_fees_on_followups': TypedTranslatable(
+      en: 'Application Collects Fees For Follou Ups',
+      ar: 'منصة الحجز تحصل اتعاب علي الاستشارات',
+      type: bool,
+    ),
     'application_fees': TypedTranslatable(
       en: 'Application Fees In Pounds',
       ar: 'رسوم منصة الحجز بالجنيه',
@@ -350,6 +443,11 @@ class ContractDataBookingApplication extends ContractData {
     'application_percentage': TypedTranslatable(
       en: 'Application Percentage %',
       ar: 'نسبة رسوم منصة الحجز',
+      type: num,
+    ),
+    'due_date_day': TypedTranslatable(
+      en: 'Due Date Day (Day On Month On Which The App Gets Its Payment)',
+      ar: 'تاريخ التخصيل الشهري - تاريخ اصدار الفاتورة الشهرية لمنصة الحجز',
       type: num,
     ),
   };
@@ -362,6 +460,102 @@ class ContractDataBookingApplication extends ContractData {
     final _newJson = toJson();
     _newJson[key] = value;
     return ContractDataBookingApplication.fromJson(_newJson);
+  }
+
+  @override
+  num calculateConsultationFees([num? fees]) {
+    if (is_fixed_fees == true) {
+      return consultation_fees! - application_fees!;
+    } else if (is_fixed_fees == false) {
+      final _app_fees_from_percentage =
+          (application_percentage! * consultation_fees!) / 100;
+      return ((consultation_fees!) - _app_fees_from_percentage).round();
+    } else {
+      //HACK: to exhaust the cases
+      return fees ?? 0;
+    }
+  }
+
+  @override
+  num calculateFeesCollectedConsultation([num? fees]) {
+    if (is_fixed_fees == true) {
+      return consultation_fees! - application_fees!;
+    } else if (is_fixed_fees == false) {
+      final _app_fees_from_percentage =
+          (application_percentage! * consultation_fees!) / 100;
+      return ((consultation_fees!) - _app_fees_from_percentage).round();
+    } else {
+      //HACK: to exhaust the cases
+      return fees ?? 0;
+    }
+  }
+
+  @override
+  num calculateFeesCollectedFollowUp([num? fees]) {
+    return fees ?? 0;
+  }
+
+  @override
+  num calculateFeesPaidConsultation([num? fees]) {
+    return fees ?? 0;
+  }
+
+  @override
+  num calculateFeesPaidFollowUp([num? fees]) {
+    return fees ?? 0;
+  }
+
+  @override
+  num calculateFeesToBeCollectedConsultation([num? fees]) {
+    return fees ?? 0;
+  }
+
+  @override
+  num calculateFeesToBeCollectedFollowUp([num? fees]) {
+    return fees ?? 0;
+  }
+
+  @override
+  num calculateFeesToBePaidConsultation([num? fees]) {
+    return fees ?? 0;
+  }
+
+  @override
+  num calculateFeesToBePaidFollowUp([num? fees]) {
+    if (app_collects_fees_on_followups == false ||
+        app_collects_fees_on_followups == null) {
+      return 0;
+    } else {
+      if (is_fixed_fees == true) {
+        return followup_fees! - application_fees!;
+      } else if (is_fixed_fees == false) {
+        final _app_fees_from_percentage =
+            (application_percentage! * followup_fees!) / 100;
+        return ((followup_fees!) - _app_fees_from_percentage).round();
+      } else {
+        //HACK: to exhaust the cases
+        return fees ?? 0;
+      }
+    }
+  }
+
+  @override
+  num calculateFollowUpFees([num? fees]) {
+    if (app_collects_fees_on_followups == false ||
+        app_collects_fees_on_followups == null) {
+      return fees ?? 0;
+    } else {
+      if (is_fixed_fees == true) {
+        return followup_fees! - application_fees!;
+      } else if (is_fixed_fees == false) {
+        final _app_fees_from_percentage =
+            (application_percentage! * followup_fees!) / 100;
+        return ((followup_fees!) - _app_fees_from_percentage).round();
+      } else {
+        //HACK: to exhaust the cases
+        return fees ?? 0;
+      }
+    }
   }
 }
 
@@ -378,11 +572,7 @@ class ContractDataInsuranceCompany extends ContractData {
     this.patient_percent,
     required this.requires_approval_for_each_visit,
   });
-  // : assert(
-  //          (patient_pays_percentage == true && patient_percent != null) ||
-  //              (!patient_pays_percentage),
-  //          'If Patient Pays A Percentage, This Percentace Has To Be Set',
-  //        )
+
   @override
   ContractDataInsuranceCompany copyWith({
     num? consultation_fees,
@@ -435,6 +625,7 @@ class ContractDataInsuranceCompany extends ContractData {
     patient_percent,
     requires_approval_for_each_visit,
   ];
+
   @override
   Map<String, TypedTranslatable> forWidgets() => {
     'consultation_fees': TypedTranslatable(
@@ -472,5 +663,41 @@ class ContractDataInsuranceCompany extends ContractData {
     final _newJson = toJson();
     _newJson[key] = value;
     return ContractDataInsuranceCompany.fromJson(_newJson);
+  }
+
+  @override
+  num calculateConsultationFees([num? fees]) {
+    // TODO: implement calculateConsultationFees
+    throw UnimplementedError();
+  }
+
+  @override
+  num calculateFeesCollected([num? fees]) {
+    // TODO: implement calculateFeesCollected
+    throw UnimplementedError();
+  }
+
+  @override
+  num calculateFeesPaid([num? fees]) {
+    // TODO: implement calculateFeesPaid
+    throw UnimplementedError();
+  }
+
+  @override
+  num calculateFeesToBeCollected([num? fees]) {
+    // TODO: implement calculateFeesToBeCollected
+    throw UnimplementedError();
+  }
+
+  @override
+  num calculateFeesToBePaid([num? fees]) {
+    // TODO: implement calculateFeesToBePaid
+    throw UnimplementedError();
+  }
+
+  @override
+  num calculateFollowUpFees([num? fees]) {
+    // TODO: implement calculateFollowUpFees
+    throw UnimplementedError();
   }
 }
