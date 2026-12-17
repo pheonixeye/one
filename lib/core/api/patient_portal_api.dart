@@ -315,13 +315,16 @@ class PatientPortalApi {
     );
 
     //todo: initialize bk_item
-    final _item = _bk_transformer.fromVisitCreate(
+    final _items = _bk_transformer.fromVisitCreate(
       _visit,
       _visitDataResult.id,
     );
 
     //todo: send bookkeeping request
-    await addBookkeepingItem(_item);
+    //TODO: revise update
+    for (final item in _items) {
+      await addBookkeepingItem(item);
+    }
 
     //todo: send inclinic notification => deferred to separate logic transformer
 

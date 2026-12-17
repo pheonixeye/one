@@ -27,11 +27,21 @@ class BookkeepingTransformer {
   static const _followup_id = 'Follow Up';
   static const _procedure_id = 'Procedure';
 
-  BookkeepingItem fromVisitCreate(
+  static const REGULAR_DUE_DATE_FOR_BOOKING_APPS = 10; // day 10 in the month
+
+  static const REGULAR_DUE_DURATION_FOR_INSURANCE_COMPANIES =
+      90; //90 days after the visit
+
+  List<BookkeepingItem> fromVisitCreate(
     VisitExpanded visit, [
     String? visit_data_id,
   ]) {
     //TODO: implementation needs to be refactored to handle patient contracts
+
+    ///types of bookkeeing items according to contracts:
+    ///1) no contract => only one item -> status : collected
+    ///2) booking app => 2 items A] collected(what the patient paid), B] to be paid(the app fees)
+    ///3) insurance company => 2 items A] collected(if the patient pays a percentage), B] to be collected(what the company will pay in due time)
     late num _bk_item_amount;
 
     if (visit.visit_status == _not_attended_id) {
@@ -41,24 +51,23 @@ class BookkeepingTransformer {
       if (visit.visit_type == _consultation_id) {
         _bk_item_amount = switch (visit.contract.contract_type) {
           //@no Contract
-          ContractType.not_specified => visit.clinic.followup_fees,
-
-          ContractType.booking_application =>
-            visit.contract.contract_data.calculateConsultationFees(),
-
-          ContractType.insurance_company => throw UnimplementedError(),
+          ContractType.not_specified =>
+            visit.contract.contract_data.calculateFeesCollectedConsultation(
+              visit.clinic.consultation_fees,
+            ),
+          _ =>
+            visit.contract.contract_data.calculateFeesCollectedConsultation(),
         };
       }
       //@FollowUp
       if (visit.visit_type == _followup_id) {
         _bk_item_amount = switch (visit.contract.contract_type) {
           //@no Contract
-          ContractType.not_specified => visit.clinic.followup_fees,
-
-          ContractType.booking_application =>
-            visit.contract.contract_data.calculateFollowUpFees(),
-
-          ContractType.insurance_company => throw UnimplementedError(),
+          ContractType.not_specified =>
+            visit.contract.contract_data.calculateFeesCollectedFollowUp(
+              visit.clinic.followup_fees,
+            ),
+          _ => visit.contract.contract_data.calculateFeesCollectedFollowUp(),
         };
       }
       //@Procedure
@@ -69,7 +78,7 @@ class BookkeepingTransformer {
     }
 
     //TODO: should generate multiple items per visit in case of contracts
-    final _item = BookkeepingItem(
+    final _collection_item = BookkeepingItem(
       id: '',
       item_name: BookkeepingName.visit_create.name,
       item_id: item_id,
@@ -88,9 +97,58 @@ class BookkeepingTransformer {
       procedure_id: '',
       supply_movement_id: '',
       contract_id: visit.contract_id,
+      due_date: switch (visit.contract.contract_type) {
+        ContractType.not_specified => DateTime.now(),
+        ContractType.booking_application => visit.visit_date.copyWith(
+          month: visit.visit_date.month + 1,
+          day:
+              ((visit.contract.contract_data as ContractDataBookingApplication)
+                  .due_date_day
+                  ?.toInt()) ??
+              REGULAR_DUE_DATE_FOR_BOOKING_APPS, // constant day 10 of the month on which the app receipt is due
+        ),
+        ContractType.insurance_company =>
+          visit.visit_date.copyWith(
+            month: visit.visit_date.month,
+            day: 1,
+          )..add(
+            Duration(
+              days:
+                  ((visit.contract.contract_data
+                          as ContractDataInsuranceCompany)
+                      .due_duration_days
+                      ?.toInt()) ??
+                  REGULAR_DUE_DURATION_FOR_INSURANCE_COMPANIES, // constant 90 days for collection of contract fees
+            ),
+          ),
+      },
+      status: BookkeepingItemStatus.collected,
     );
 
-    return _item;
+    final _payment_item = BookkeepingItem(
+      id: '',
+      item_name: BookkeepingName.visit_create.name,
+      item_id: item_id,
+      collection_id: collection_id,
+      added_by: added_by,
+      updated_by: '',
+      amount: amount,
+      type: BookkeepingDirection.fromString('out'),
+      update_reason: '',
+      auto_add: true,
+      created: DateTime.now(),
+      visit_id: visit.id,
+      visit_date: visit.visit_date,
+      visit_data_id: '$visit_data_id',
+      patient_id: visit.patient_id,
+      procedure_id: '',
+      supply_movement_id: '',
+      contract_id: visit.contract_id,
+      status: status,
+      due_date: due_date,
+    );
+
+    return _collection_item;
   }
 
   BookkeepingItem fromVisitUpdate(

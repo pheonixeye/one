@@ -133,10 +133,12 @@ class VisitsApi {
     );
 
     //todo: initialize bk_item
-    final _item = _bk_transformer.fromVisitCreate(_visit, _visitDataResult.id);
+    final _items = _bk_transformer.fromVisitCreate(_visit, _visitDataResult.id);
 
     //todo: send bookkeeping request
-    await BookkeepingApi().addBookkeepingItem(_item);
+    for (final item in _items) {
+      await BookkeepingApi().addBookkeepingItem(item);
+    }
 
     //todo: send inclinic notification => deferred to separate logic transformer
 
