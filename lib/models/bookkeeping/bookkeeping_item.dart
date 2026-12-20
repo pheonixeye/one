@@ -161,7 +161,7 @@ class BookkeepingItem extends Equatable {
       'patient_id': patient_id,
       'supply_movement_id': supply_movement_id,
       'patient': patient?.toJson(),
-      'status': status.en,
+      'status': status.name,
       'due_date': due_date?.toIso8601String(),
     };
   }

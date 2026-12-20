@@ -171,10 +171,12 @@ class VisitsApi {
     );
 
     //todo: initialize bk_item
-    final _item = _bk_transformer.fromVisitUpdate(_old_visit, _updated_visit);
+    final _items = _bk_transformer.fromVisitUpdate(_old_visit, _updated_visit);
 
     //todo: send bookkeeping request
-    await BookkeepingApi().addBookkeepingItem(_item);
+    for (final item in _items) {
+      await BookkeepingApi().addBookkeepingItem(item);
+    }
 
     //TODO: send inclinic notification
   }

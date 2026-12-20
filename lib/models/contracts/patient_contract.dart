@@ -460,7 +460,7 @@ class ContractDataBookingApplication extends ContractData {
       type: bool,
     ),
     'app_collects_fees_on_followups': TypedTranslatable(
-      en: 'Application Collects Fees For Follou Ups',
+      en: 'Application Collects Fees For Follow Ups',
       ar: 'منصة الحجز تحصل اتعاب علي الاستشارات',
       type: bool,
     ),
@@ -688,7 +688,7 @@ class ContractDataInsuranceCompany extends ContractData {
     'due_duration_days': TypedTranslatable(
       en: 'Duration In Days In Which The Payment Is Due',
       ar: 'مدة استحقاق الدفع بالايام',
-      type: bool,
+      type: num,
     ),
   };
 
