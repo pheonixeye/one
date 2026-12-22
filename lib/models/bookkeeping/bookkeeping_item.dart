@@ -202,6 +202,35 @@ class BookkeepingItem extends Equatable {
     });
   }
 
+  factory BookkeepingItem.initial({
+    required String item_id,
+    required String collection_id,
+    required String added_by,
+  }) {
+    return BookkeepingItem(
+      id: '',
+      item_name: '',
+      item_id: item_id,
+      collection_id: collection_id,
+      added_by: added_by,
+      updated_by: '',
+      amount: 0,
+      type: BookkeepingDirection.NONE,
+      update_reason: '',
+      auto_add: true,
+      created: DateTime.now(),
+      visit_id: '',
+      contract_id: '',
+      visit_date: null,
+      visit_data_id: '',
+      procedure_id: '',
+      patient_id: '',
+      supply_movement_id: '',
+      status: BookkeepingItemStatus.not_specified,
+      due_date: DateTime.now(),
+    );
+  }
+
   @override
   bool get stringify => true;
 

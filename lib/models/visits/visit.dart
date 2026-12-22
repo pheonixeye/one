@@ -275,4 +275,11 @@ Dated
 ${DateFormat('dd/MM/yyyy', 'en').format(visit_date)}
 Our Reception Team Will Be In Contact For Confirmation.
  ''';
+
+  String formateUpdateReason(VisitExpanded updated) {
+    final update_reason =
+        '$visit_type/$visit_status/$patient_progress_status:${updated.visit_type}/${updated.visit_status}/${updated.patient_progress_status}';
+
+    return update_reason;
+  }
 }

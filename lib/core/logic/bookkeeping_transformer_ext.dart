@@ -14,12 +14,13 @@ extension BookkeepingItemsFromVisitExpanded on VisitExpanded {
   static const REGULAR_DUE_DATE_FOR_BOOKING_APPS = 10; // day 10 in the month
 
   static const REGULAR_DUE_DURATION_FOR_INSURANCE_COMPANIES =
-      90; //90 days after the visit
+      90; // 90 days after the visit
 
   ///types of bookkeeing items according to contracts:
   ///1) no contract => only one item -> status : collected
   ///2) booking app => 2 items A] collected(what the patient paid), B] to be paid(the app fees)
   ///3) insurance company => 2 items A] collected(if the patient pays a percentage), B] to be collected(what the company will pay in due time)
+
   List<BookkeepingItem> generateBookkeepingEntriesFromVisitCreate({
     required String item_id,
     required String collection_id,
@@ -37,7 +38,7 @@ extension BookkeepingItemsFromVisitExpanded on VisitExpanded {
           added_by: added_by,
           updated_by: '',
           amount: 0,
-          type: BookkeepingDirection.fromString('in'),
+          type: BookkeepingDirection.IN,
           update_reason: '',
           auto_add: true,
           created: DateTime.now(),
@@ -69,7 +70,7 @@ extension BookkeepingItemsFromVisitExpanded on VisitExpanded {
               _procedure_id => clinic.procedure_fees,
               _ => 0,
             },
-            type: BookkeepingDirection.fromString('in'),
+            type: BookkeepingDirection.IN,
             update_reason: '',
             auto_add: true,
             created: DateTime.now(),
@@ -86,7 +87,7 @@ extension BookkeepingItemsFromVisitExpanded on VisitExpanded {
         ],
 
         ContractType.booking_application => [
-          //A) what the patient paid => collected (+ve)
+          ///A) what the patient paid => collected (+ve)
           BookkeepingItem(
             id: '',
             item_name: BookkeepingName.visit_create.name,
@@ -102,7 +103,7 @@ extension BookkeepingItemsFromVisitExpanded on VisitExpanded {
               _procedure_id => clinic.procedure_fees, //TODO: handle later
               _ => 0,
             },
-            type: BookkeepingDirection.fromString('in'),
+            type: BookkeepingDirection.IN,
             update_reason: '',
             auto_add: true,
             created: DateTime.now(),
@@ -116,7 +117,8 @@ extension BookkeepingItemsFromVisitExpanded on VisitExpanded {
             status: BookkeepingItemStatus.collected,
             due_date: DateTime.now(),
           ),
-          //B) what we owe the app => to be paid (-ve)
+
+          ///B) what we owe the app => to be paid (-ve)
           BookkeepingItem(
             id: '',
             item_name: BookkeepingName.visit_create.name,
@@ -133,7 +135,7 @@ extension BookkeepingItemsFromVisitExpanded on VisitExpanded {
                 0, //apps do not collect fees on procedures - no need to cover this case
               _ => 0,
             },
-            type: BookkeepingDirection.fromString('out'),
+            type: BookkeepingDirection.OUT,
             update_reason: '',
             auto_add: true,
             created: DateTime.now(),
@@ -157,7 +159,7 @@ extension BookkeepingItemsFromVisitExpanded on VisitExpanded {
         ],
 
         ContractType.insurance_company => [
-          //A) what is collected from the patient
+          ///A) what is collected from the patient
           BookkeepingItem(
             id: '',
             item_name: BookkeepingName.visit_create.name,
@@ -173,7 +175,7 @@ extension BookkeepingItemsFromVisitExpanded on VisitExpanded {
               _procedure_id => clinic.procedure_fees, //TODO: handle later
               _ => 0,
             },
-            type: BookkeepingDirection.fromString('in'),
+            type: BookkeepingDirection.IN,
             update_reason: '',
             auto_add: true,
             created: DateTime.now(),
@@ -187,7 +189,8 @@ extension BookkeepingItemsFromVisitExpanded on VisitExpanded {
             status: BookkeepingItemStatus.collected,
             due_date: DateTime.now(),
           ),
-          //B) what is to be collected from the company
+
+          ///B) what is to be collected from the company
           BookkeepingItem(
             id: '',
             item_name: BookkeepingName.visit_create.name,
@@ -203,7 +206,7 @@ extension BookkeepingItemsFromVisitExpanded on VisitExpanded {
               _procedure_id => clinic.procedure_fees, //TODO: handle later
               _ => 0,
             },
-            type: BookkeepingDirection.fromString('in'),
+            type: BookkeepingDirection.IN,
             update_reason: '',
             auto_add: true,
             created: DateTime.now(),
@@ -242,8 +245,116 @@ extension BookkeepingItemsFromVisitExpanded on VisitExpanded {
     required String collection_id,
     required String added_by,
   }) {
-    return [
-      //TODO: too many cases to handle
-    ];
+    final _initial_item = BookkeepingItem.initial(
+      item_id: item_id,
+      collection_id: collection_id,
+      added_by: added_by,
+    );
+
+    final _visits_statuses = (
+      old: visit_status,
+      updated: updated_visit.visit_status,
+    );
+
+    final _visits_types = (
+      old: visit_type,
+      updated: updated_visit.visit_type,
+    );
+    //TODO: find a better way - too verbose - error prone
+    return switch (_visits_statuses) {
+      /// visit attended => visit attended
+      (
+        old: _attended_id,
+        updated: _attended_id,
+      ) =>
+        switch (_visits_types) {
+          (
+            old: _consultation_id,
+            updated: _consultation_id,
+          ) =>
+            switch (contract.contract_type) {
+              ContractType.not_specified => [
+                _initial_item..copyWith(
+                  item_name: BookkeepingName.visit_no_update.name,
+                  update_reason: formateUpdateReason(updated_visit),
+                  patient_id: patient_id,
+                  visit_id: id,
+                  contract_id: contract_id,
+                  type: BookkeepingDirection.NONE,
+                  status: BookkeepingItemStatus.collected,
+                  visit_date: visit_date,
+                  amount: 0,
+                ),
+              ],
+
+              ContractType.booking_application => [],
+
+              ContractType.insurance_company => [],
+            },
+          (
+            old: _consultation_id,
+            updated: _followup_id,
+          ) =>
+            [],
+          (
+            old: _consultation_id,
+            updated: _procedure_id,
+          ) =>
+            [],
+          (
+            old: _followup_id,
+            updated: _consultation_id,
+          ) =>
+            [],
+          (
+            old: _followup_id,
+            updated: _followup_id,
+          ) =>
+            [],
+          (
+            old: _followup_id,
+            updated: _procedure_id,
+          ) =>
+            [],
+          (
+            old: _procedure_id,
+            updated: _consultation_id,
+          ) =>
+            [],
+          (
+            old: _procedure_id,
+            updated: _followup_id,
+          ) =>
+            [],
+          (
+            old: _procedure_id,
+            updated: _procedure_id,
+          ) =>
+            [],
+          _ => [],
+        },
+
+      /// visit not attended => visit not attended
+      (
+        old: _not_attended_id,
+        updated: _not_attended_id,
+      ) =>
+        [],
+
+      /// visit attended => visit not attended
+      (
+        old: _attended_id,
+        updated: _not_attended_id,
+      ) =>
+        [],
+
+      /// visit not attended => visit attended
+      (
+        old: _not_attended_id,
+        updated: _attended_id,
+      ) =>
+        [],
+      _ => [],
+    };
   }
 }
