@@ -9,9 +9,9 @@ import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/ap
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/contracts_page/widgets/create_edit_contract_dialog.dart';
 import 'package:one/providers/px_app_constants.dart';
 import 'package:one/providers/px_auth.dart';
-import 'package:one/providers/px_patient_contracts.dart';
 import 'package:one/providers/px_doctor.dart';
 import 'package:one/providers/px_locale.dart';
+import 'package:one/providers/px_patient_contracts.dart';
 import 'package:one/widgets/central_error.dart';
 import 'package:one/widgets/central_loading.dart';
 import 'package:one/widgets/not_permitted_dialog.dart';
@@ -24,25 +24,76 @@ class ContractsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer4<PxAppConstants, PxDoctor, PxPatientContracts, PxLocale>(
-      builder: (context, a, d, c, l, _) {
-        while (a.constants == null ||
+    return Consumer5<
+      PxAppConstants,
+      PxDoctor,
+      PxPatientContracts,
+      PxLocale,
+      PxAuth
+    >(
+      builder: (context, a, d, c, l, auth, _) {
+        if (a.constants == null ||
             d.allDoctors == null ||
-            c.patientContracts == null) {
+            c.result == null) {
           return const CentralLoading();
         }
+
         //@permission
-        final _perm = context.read<PxAuth>().isActionPermitted(
+        final _perm = auth.isActionPermitted(
           PermissionEnum.User_Contracts_Read,
         );
-        while (!_perm.isAllowed) {
+        if (!_perm.isAllowed) {
           return NotPermittedTemplatePage(title: context.loc.contracts);
         }
+
+        final isSuperAdmin = auth.isLoggedInUserSuperAdmin();
+        final result = c.result;
+
+        Widget bodyContent;
+        if (result is ApiErrorResult<List<PatientContract>>) {
+          bodyContent = CentralError(
+            code: result.errorCode,
+            toExecute: c.retry,
+          );
+        } else {
+          final contracts = c.visibleContracts(
+            isSuperAdmin: isSuperAdmin,
+            userDocId: auth.doc_id,
+            selectedDoctorId: c.selectedDoctorId,
+          );
+
+          if (contracts.isEmpty) {
+            bodyContent = Center(
+              child: Card.outlined(
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Text(context.loc.noContractsFound),
+                ),
+              ),
+            );
+          } else {
+            bodyContent = ListView.builder(
+              itemCount: contracts.length,
+              itemBuilder: (context, index) {
+                final item = contracts[index];
+                final _doctor = d.allDoctors?.firstWhereOrNull(
+                  (e) => e.id == item.doc_id,
+                );
+                return ContractViewEditCard(
+                  doctor: _doctor,
+                  contract: item,
+                  index: index,
+                );
+              },
+            );
+          }
+        }
+
         return Scaffold(
           floatingActionButton: SmBtn(
             onPressed: () async {
               //@permission
-              final _perm = context.read<PxAuth>().isActionPermitted(
+              final _perm = auth.isActionPermitted(
                 PermissionEnum.User_Contracts_Add,
               );
               if (!_perm.isAllowed) {
@@ -54,7 +105,6 @@ class ContractsPage extends StatelessWidget {
                 );
                 return;
               }
-              //todo: add new form Dialog
               final _contract = await showDialog<PatientContract?>(
                 context: context,
                 builder: (context) {
@@ -68,7 +118,6 @@ class ContractsPage extends StatelessWidget {
                 await shellFunction(
                   context,
                   toExecute: () async {
-                    //todo:
                     await c.addNewContract(_contract);
                   },
                 );
@@ -89,20 +138,18 @@ class ContractsPage extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         Text(context.loc.contracts),
-                        if (context
-                            .read<PxAuth>()
-                            .isLoggedInUserSuperAdmin()) ...[
+                        if (isSuperAdmin) ...[
                           const Spacer(),
-                          IconButton(
+                          const IconButton(
                             onPressed: null,
-                            icon: const Icon(Icons.filter_alt),
+                            icon: Icon(Icons.filter_alt),
                           ),
                           Expanded(
                             child: DropdownButtonFormField<String?>(
                               decoration: InputDecoration(
                                 border: OutlineInputBorder(),
                               ),
-                              initialValue: null,
+                              initialValue: c.selectedDoctorId,
                               isExpanded: true,
                               alignment: Alignment.center,
                               items: [
@@ -137,49 +184,7 @@ class ContractsPage extends StatelessWidget {
                   subtitle: const Divider(),
                 ),
               ),
-              Expanded(
-                child: Builder(
-                  builder: (context) {
-                    while (c.patientContracts == null || d.allDoctors == null) {
-                      return const CentralLoading();
-                    }
-
-                    while (c.patientContracts is ApiErrorResult) {
-                      return CentralError(
-                        code: (c.patientContracts as ApiErrorResult).errorCode,
-                        toExecute: c.retry,
-                      );
-                    }
-                    final _data = c.filteredContracts;
-                    final _doctors = d.allDoctors;
-
-                    while (_data != null && _data.isEmpty) {
-                      return Center(
-                        child: Card.outlined(
-                          child: Padding(
-                            padding: EdgeInsets.all(8.0),
-                            child: Text(context.loc.noContractsFound),
-                          ),
-                        ),
-                      );
-                    }
-                    return ListView.builder(
-                      itemCount: _data == null ? 0 : _data.length,
-                      itemBuilder: (context, index) {
-                        final item = _data![index];
-                        final _doctor = _doctors?.firstWhereOrNull(
-                          (e) => e.id == item.doc_id,
-                        );
-                        return ContractViewEditCard(
-                          doctor: _doctor,
-                          contract: item,
-                          index: index,
-                        );
-                      },
-                    );
-                  },
-                ),
-              ),
+              Expanded(child: bodyContent),
             ],
           ),
         );

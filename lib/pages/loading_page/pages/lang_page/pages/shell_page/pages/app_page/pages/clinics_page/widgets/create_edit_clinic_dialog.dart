@@ -288,8 +288,8 @@ class _CreateEditClinicDialogState extends State<CreateEditClinicDialog> {
                 procedure_fees: int.parse(_procedureFeesController.text),
                 followup_duration: int.parse(_followupDurationController.text),
                 is_main: _is_main!,
-                is_active: true,
-                prescription_file: '',
+                is_active: widget.clinic?.is_active ?? true,
+                prescription_file: widget.clinic?.prescription_file ?? '',
                 clinic_schedule: widget.clinic?.clinic_schedule ?? [],
               );
               Navigator.pop(context, _clinic);

@@ -47,7 +47,7 @@ class _CreateEditPatientDialogState extends State<CreateEditPatientDialog> {
     super.dispose();
   }
 
-  late DateTime? _dob = DateTime.parse(widget.patient?.dob ?? '');
+  late DateTime? _dob = DateTime.tryParse(widget.patient?.dob ?? '');
 
   @override
   Widget build(BuildContext context) {

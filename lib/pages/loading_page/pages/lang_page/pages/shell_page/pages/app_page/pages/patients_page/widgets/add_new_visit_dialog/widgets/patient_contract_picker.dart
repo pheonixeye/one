@@ -74,8 +74,8 @@ class PatientContractPicker extends StatelessWidget {
                             ),
                           );
                         }),
-                      if (s.clinic != null && c.patientContracts != null)
-                        ...c.patientContracts!.map((e) {
+                      if (s.clinic != null && c.allContracts != null)
+                        ...c.allContracts!.map((e) {
                           bool _isSelected = e == s.contract;
                           if (!s.clinic!.doc_id.contains(e.doc_id)) {
                             return const SizedBox();

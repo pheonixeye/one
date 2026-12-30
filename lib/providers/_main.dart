@@ -205,7 +205,6 @@ final List<SingleChildWidget> providers = [
   ),
   ChangeNotifierProvider(
     create: (context) => PxPatientContracts(
-      context: context,
       api: const PatientContractsApi(),
     ),
   ),
