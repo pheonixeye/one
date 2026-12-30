@@ -355,9 +355,11 @@ class _CreateEditContractDialogState extends State<CreateEditContractDialog> {
                                                 MainAxisAlignment.start,
                                             children: [
                                               Checkbox(
-                                                tristate: true,
-                                                value: _contractData
-                                                    ?.toJson()[entry.key],
+                                                tristate: false,
+                                                value:
+                                                    _contractData
+                                                        ?.toJson()[entry.key] ??
+                                                    false,
                                                 onChanged: (value) {
                                                   if (value != null) {
                                                     setState(() {

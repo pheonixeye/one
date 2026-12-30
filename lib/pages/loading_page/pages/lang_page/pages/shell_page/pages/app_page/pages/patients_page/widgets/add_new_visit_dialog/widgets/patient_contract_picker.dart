@@ -124,7 +124,7 @@ class PatientContractPicker extends StatelessWidget {
               );
             },
             validator: (value) {
-              if (s.patientProgressStatus == null) {
+              if (s.contract == null) {
                 return context.loc.pickPatientContract;
               }
               return null;

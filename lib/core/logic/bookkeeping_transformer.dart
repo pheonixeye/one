@@ -1,9 +1,9 @@
-import 'package:one/core/logic/bookkeeping_transformer_ext.dart';
+import 'package:one/core/logic/bookkeeping_transformer_ext_2.dart';
 import 'package:one/extensions/datetime_ext.dart';
 import 'package:one/models/bookkeeping/bookkeeping_direction.dart';
 import 'package:one/models/bookkeeping/bookkeeping_item.dart';
 import 'package:one/models/bookkeeping/bookkeeping_name.dart';
-import 'package:one/models/contracts/patient_contract.dart';
+// import 'package:one/models/contracts/patient_contract.dart';
 import 'package:one/models/doctor_items/pi_procedure.dart';
 import 'package:one/models/supplies/supply_movement.dart';
 import 'package:one/models/supplies/supply_movement_type.dart';
@@ -22,11 +22,11 @@ class BookkeepingTransformer {
   final String collection_id;
   final String added_by;
 
-  static const _attended_id = 'Attended';
-  static const _not_attended_id = 'Not Attended';
-  static const _consultation_id = 'Consultation';
-  static const _followup_id = 'Follow Up';
-  static const _procedure_id = 'Procedure';
+  // static const _attended_id = 'Attended';
+  // static const _not_attended_id = 'Not Attended';
+  // static const _consultation_id = 'Consultation';
+  // static const _followup_id = 'Follow Up';
+  // static const _procedure_id = 'Procedure';
 
   static const REGULAR_DUE_DATE_FOR_BOOKING_APPS = 10; // day 10 in the month
 
@@ -53,106 +53,106 @@ class BookkeepingTransformer {
     VisitExpanded old_visit,
     VisitExpanded updated_visit,
   ) {
-    //TODO: error prone logic - needs to improve by a long shot
+    // //TODO: error prone logic - needs to improve by a long shot
 
-    //TODO: implementation needs to be refactored to handle contracts
-    BookkeepingName _item_name = BookkeepingName.visit_no_update;
-    late final String _type;
-    double _bk_item_amount = 0;
+    // //TODO: implementation needs to be refactored to handle contracts
+    // BookkeepingName _item_name = BookkeepingName.visit_no_update;
+    // late final String _type;
+    // double _bk_item_amount = 0;
 
-    if (old_visit.visit_status == _attended_id &&
-        updated_visit.visit_status == _not_attended_id) {
-      //old : attended - new : not-attended
-      if (old_visit.visit_type == _consultation_id) {
-        _bk_item_amount = (-old_visit.clinic.consultation_fees).toDouble();
-      }
-      if (old_visit.visit_type == _followup_id) {
-        _bk_item_amount = (-old_visit.clinic.followup_fees).toDouble();
-      }
-      if (old_visit.visit_type == _procedure_id) {
-        _bk_item_amount = (-old_visit.clinic.procedure_fees).toDouble();
-      }
-      _item_name = BookkeepingName.visit_attendance_update_not_attended;
-    } else if (old_visit.visit_status == _not_attended_id &&
-        updated_visit.visit_status == _attended_id) {
-      //old : not-attended - new : attended
-      if (old_visit.visit_type == _consultation_id) {
-        _bk_item_amount = (old_visit.clinic.consultation_fees).toDouble();
-      }
-      if (old_visit.visit_type == _followup_id) {
-        _bk_item_amount = (old_visit.clinic.followup_fees).toDouble();
-      }
-      if (old_visit.visit_type == _procedure_id) {
-        _bk_item_amount = (old_visit.clinic.procedure_fees).toDouble();
-      }
-      _item_name = BookkeepingName.visit_attendance_update_attended;
-    } else if (old_visit.visit_status == _not_attended_id &&
-        updated_visit.visit_status == _not_attended_id) {
-      //old : not-attended - new : not-attended
-      _item_name = BookkeepingName.visit_type_update;
-      _bk_item_amount = 0;
-    } else if (old_visit.visit_status == _attended_id &&
-        updated_visit.visit_status == _attended_id) {
-      //old : attended - new : attended
-      if (old_visit.visit_type == _consultation_id &&
-          updated_visit.visit_type == _followup_id) {
-        //consultation => followup
-        _item_name = BookkeepingName.visit_type_update_followup;
-        _bk_item_amount =
-            (old_visit.clinic.followup_fees -
-                    old_visit.clinic.consultation_fees)
-                .toDouble();
-      }
-      if (old_visit.visit_type == _consultation_id &&
-          updated_visit.visit_type == _procedure_id) {
-        //consultation => procedure
-        _item_name = BookkeepingName.visit_type_update_procedure;
-        _bk_item_amount =
-            (old_visit.clinic.procedure_fees -
-                    old_visit.clinic.consultation_fees)
-                .toDouble();
-      }
-      if (old_visit.visit_type == _followup_id &&
-          updated_visit.visit_type == _consultation_id) {
-        //followup => consultation
-        _item_name = BookkeepingName.visit_type_update_consultation;
-        _bk_item_amount =
-            (old_visit.clinic.consultation_fees -
-                    old_visit.clinic.followup_fees)
-                .toDouble();
-      }
-      if (old_visit.visit_type == _followup_id &&
-          updated_visit.visit_type == _procedure_id) {
-        //followup => procedure
-        _item_name = BookkeepingName.visit_type_update_procedure;
-        _bk_item_amount =
-            (old_visit.clinic.procedure_fees - old_visit.clinic.followup_fees)
-                .toDouble();
-      }
-      if (old_visit.visit_type == _procedure_id &&
-          updated_visit.visit_type == _consultation_id) {
-        //procedure => consultation
-        _item_name = BookkeepingName.visit_type_update_consultation;
-        _bk_item_amount =
-            (old_visit.clinic.consultation_fees -
-                    old_visit.clinic.procedure_fees)
-                .toDouble();
-      }
-      if (old_visit.visit_type == _procedure_id &&
-          updated_visit.visit_type == _followup_id) {
-        //procedure => followup
-        _item_name = BookkeepingName.visit_type_update_followup;
-        _bk_item_amount =
-            (old_visit.clinic.followup_fees - old_visit.clinic.procedure_fees)
-                .toDouble();
-      }
-    }
+    // if (old_visit.visit_status == _attended_id &&
+    //     updated_visit.visit_status == _not_attended_id) {
+    //   //old : attended - new : not-attended
+    //   if (old_visit.visit_type == _consultation_id) {
+    //     _bk_item_amount = (-old_visit.clinic.consultation_fees).toDouble();
+    //   }
+    //   if (old_visit.visit_type == _followup_id) {
+    //     _bk_item_amount = (-old_visit.clinic.followup_fees).toDouble();
+    //   }
+    //   if (old_visit.visit_type == _procedure_id) {
+    //     _bk_item_amount = (-old_visit.clinic.procedure_fees).toDouble();
+    //   }
+    //   _item_name = BookkeepingName.visit_attendance_update_not_attended;
+    // } else if (old_visit.visit_status == _not_attended_id &&
+    //     updated_visit.visit_status == _attended_id) {
+    //   //old : not-attended - new : attended
+    //   if (old_visit.visit_type == _consultation_id) {
+    //     _bk_item_amount = (old_visit.clinic.consultation_fees).toDouble();
+    //   }
+    //   if (old_visit.visit_type == _followup_id) {
+    //     _bk_item_amount = (old_visit.clinic.followup_fees).toDouble();
+    //   }
+    //   if (old_visit.visit_type == _procedure_id) {
+    //     _bk_item_amount = (old_visit.clinic.procedure_fees).toDouble();
+    //   }
+    //   _item_name = BookkeepingName.visit_attendance_update_attended;
+    // } else if (old_visit.visit_status == _not_attended_id &&
+    //     updated_visit.visit_status == _not_attended_id) {
+    //   //old : not-attended - new : not-attended
+    //   _item_name = BookkeepingName.visit_type_update;
+    //   _bk_item_amount = 0;
+    // } else if (old_visit.visit_status == _attended_id &&
+    //     updated_visit.visit_status == _attended_id) {
+    //   //old : attended - new : attended
+    //   if (old_visit.visit_type == _consultation_id &&
+    //       updated_visit.visit_type == _followup_id) {
+    //     //consultation => followup
+    //     _item_name = BookkeepingName.visit_type_update_followup;
+    //     _bk_item_amount =
+    //         (old_visit.clinic.followup_fees -
+    //                 old_visit.clinic.consultation_fees)
+    //             .toDouble();
+    //   }
+    //   if (old_visit.visit_type == _consultation_id &&
+    //       updated_visit.visit_type == _procedure_id) {
+    //     //consultation => procedure
+    //     _item_name = BookkeepingName.visit_type_update_procedure;
+    //     _bk_item_amount =
+    //         (old_visit.clinic.procedure_fees -
+    //                 old_visit.clinic.consultation_fees)
+    //             .toDouble();
+    //   }
+    //   if (old_visit.visit_type == _followup_id &&
+    //       updated_visit.visit_type == _consultation_id) {
+    //     //followup => consultation
+    //     _item_name = BookkeepingName.visit_type_update_consultation;
+    //     _bk_item_amount =
+    //         (old_visit.clinic.consultation_fees -
+    //                 old_visit.clinic.followup_fees)
+    //             .toDouble();
+    //   }
+    //   if (old_visit.visit_type == _followup_id &&
+    //       updated_visit.visit_type == _procedure_id) {
+    //     //followup => procedure
+    //     _item_name = BookkeepingName.visit_type_update_procedure;
+    //     _bk_item_amount =
+    //         (old_visit.clinic.procedure_fees - old_visit.clinic.followup_fees)
+    //             .toDouble();
+    //   }
+    //   if (old_visit.visit_type == _procedure_id &&
+    //       updated_visit.visit_type == _consultation_id) {
+    //     //procedure => consultation
+    //     _item_name = BookkeepingName.visit_type_update_consultation;
+    //     _bk_item_amount =
+    //         (old_visit.clinic.consultation_fees -
+    //                 old_visit.clinic.procedure_fees)
+    //             .toDouble();
+    //   }
+    //   if (old_visit.visit_type == _procedure_id &&
+    //       updated_visit.visit_type == _followup_id) {
+    //     //procedure => followup
+    //     _item_name = BookkeepingName.visit_type_update_followup;
+    //     _bk_item_amount =
+    //         (old_visit.clinic.followup_fees - old_visit.clinic.procedure_fees)
+    //             .toDouble();
+    //   }
+    // }
 
-    _type = _bk_item_amount > 0
-        ? 'in'
-        : _bk_item_amount == 0
-        ? 'none'
-        : 'out';
+    // _type = _bk_item_amount > 0
+    //     ? 'in'
+    //     : _bk_item_amount == 0
+    //     ? 'none'
+    //     : 'out';
 
     // final _item = BookkeepingItem(
     //   id: '',
@@ -176,7 +176,12 @@ class BookkeepingTransformer {
     //   contract_id: updated_visit.contract_id,
     // );
 
-    return [];
+    return old_visit.generateBookkeepingEntriesFromVisitUpdate(
+      updated_visit: updated_visit,
+      item_id: item_id,
+      collection_id: collection_id,
+      added_by: added_by,
+    );
   }
 
   BookkeepingItem fromVisitDataAddProcedure(

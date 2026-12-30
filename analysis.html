@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Detailed architecture, database, feature, and quality analysis of ProKliniK-One (Flutter Web clinic management SaaS).">
+<title>ProKliniK-One — Project Analysis Report</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #eef2f7;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-soft: #334155;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-2: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --accent-border: #bfdbfe;
+    --ok: #166534;
+    --ok-bg: #dcfce7;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+    --bad: #991b1b;
+    --bad-bg: #fee2e2;
+    --critical: #7f1d1d;
+    --critical-bg: #fecaca;
+    --info: #1e40af;
+    --info-bg: #dbeafe;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 24px rgba(15, 23, 42, .05);
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, .06);
+    --radius: 14px;
+    --radius-sm: 10px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg: #070d19;
+    --surface: #0f172a;
+    --surface-2: #131d33;
+    --surface-3: #1b2741;
+    --border: #22304b;
+    --border-strong: #33435f;
+    --text: #e2e8f0;
+    --text-soft: #cbd5e1;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --accent-2: #93c5fd;
+    --accent-soft: #172554;
+    --accent-border: #1e3a8a;
+    --ok: #86efac;
+    --ok-bg: #052e16;
+    --warn: #fcd34d;
+    --warn-bg: #451a03;
+    --bad: #fca5a5;
+    --bad-bg: #450a0a;
+    --critical: #fecaca;
+    --critical-bg: #5b1010;
+    --info: #93c5fd;
+    --info-bg: #172554;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .25);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .skip-link {
+    position: absolute; left: -9999px; top: 0; z-index: 100;
+    background: var(--accent); color: #fff; padding: 8px 14px; border-radius: 0 0 8px 0;
+  }
+  .skip-link:focus { left: 0; }
+
+  /* Top bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    height: 58px;
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 20px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: var(--text); font-weight: 700; letter-spacing: -.01em;
+    text-decoration: none;
+  }
+  .brand:hover { text-decoration: none; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: inline-grid; place-items: center;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #fff; font-size: 15px; font-weight: 800;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, .35);
+  }
+  .brand-sub { color: var(--muted); font-weight: 500; font-size: 13px; }
+  .topbar-spacer { flex: 1; }
+  .btn-ghost {
+    appearance: none; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); border-radius: 9px; height: 36px; padding: 0 12px;
+    font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .btn-ghost:hover { border-color: var(--border-strong); background: var(--surface-2); }
+  #menuBtn { display: none; font-size: 18px; padding: 0 10px; }
+
+  /* Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    max-width: 1500px;
+    margin: 0 auto;
+  }
+  .sidebar {
+    position: sticky; top: 58px;
+    height: calc(100vh - 58px);
+    overflow-y: auto;
+    padding: 22px 14px 28px;
+    border-right: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+  }
+  .toc-title {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--muted); font-weight: 700; padding: 0 10px; margin: 0 0 8px;
+  }
+  .toc { display: flex; flex-direction: column; gap: 2px; }
+  .toc a {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 10px; border-radius: 8px;
+    color: var(--text-soft); font-size: 13.5px; font-weight: 500;
+    text-decoration: none; border-left: 2px solid transparent;
+  }
+  .toc a .n {
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    width: 18px; flex: none;
+  }
+  .toc a:hover { background: var(--surface-2); color: var(--text); }
+  .toc a.active { background: var(--accent-soft); color: var(--accent-2); border-left-color: var(--accent); }
+  [data-theme="dark"] .toc a.active { color: var(--accent-2); }
+  .sidebar-note {
+    margin-top: 22px; padding: 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); font-size: 12px; line-height: 1.55;
+  }
+  .sidebar-note strong { color: var(--text-soft); }
+
+  main {
+    padding: 28px clamp(18px, 3.5vw, 48px) 70px;
+    min-width: 0;
+    max-width: 1180px;
+  }
+  section { scroll-margin-top: 76px; margin-bottom: 46px; }
+  .section-head { margin-bottom: 18px; }
+  .eyebrow {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .11em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 4px;
+  }
+  h2 {
+    margin: 0; font-size: clamp(23px, 2.7vw, 30px); line-height: 1.2;
+    letter-spacing: -.02em; font-weight: 800;
+  }
+  .section-head p { margin: 7px 0 0; color: var(--muted); max-width: 78ch; }
+  h3 { margin: 26px 0 10px; font-size: 17px; letter-spacing: -.01em; }
+  h4 { margin: 18px 0 8px; font-size: 14.5px; }
+  p { margin: 9px 0; }
+  ul, ol { margin: 8px 0; padding-left: 22px; }
+  li { margin: 4px 0; }
+  li::marker { color: var(--muted); }
+  code {
+    font-family: var(--mono); font-size: .86em;
+    background: var(--surface-3); color: var(--text-soft);
+    border: 1px solid var(--border);
+    border-radius: 5px; padding: 1px 5px;
+    overflow-wrap: anywhere;
+  }
+  strong { font-weight: 650; }
+
+  /* Hero */
+  .hero {
+    position: relative; overflow: hidden;
+    padding: clamp(24px, 4vw, 40px);
+    border-radius: 22px;
+    border: 1px solid var(--border);
+    background:
+      radial-gradient(900px 380px at 92% -10%, rgba(37, 99, 235, .16), transparent 65%),
+      radial-gradient(600px 280px at 0% 110%, rgba(14, 165, 233, .12), transparent 65%),
+      var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .hero-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .product-tag {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid var(--accent-border); background: var(--accent-soft);
+    color: var(--accent-2); font-weight: 700; font-size: 12px;
+    padding: 4px 10px; border-radius: 999px;
+  }
+  [data-theme="dark"] .product-tag { color: var(--accent-2); }
+  .hero h1 {
+    margin: 0; font-size: clamp(30px, 4.6vw, 48px);
+    line-height: 1.08; letter-spacing: -.035em; font-weight: 850;
+  }
+  .hero .lead {
+    margin: 14px 0 0; font-size: clamp(15px, 1.5vw, 17px);
+    color: var(--text-soft); max-width: 82ch;
+  }
+  .meta-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-size: 12px; color: var(--muted); background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .chip b { color: var(--text-soft); font-weight: 600; }
+
+  /* KPI grid */
+  .kpi-grid {
+    display: grid; gap: 12px; margin-top: 22px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .kpi {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 13px;
+  }
+  .kpi .v {
+    font-size: 23px; font-weight: 800; letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums; line-height: 1.15;
+  }
+  .kpi .l { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+  /* Cards & grids */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card + .card { margin-top: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .card h4 { margin-top: 0; }
+  .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12.5px; }
+  .tight li { margin: 2px 0; }
+
+  /* Callouts */
+  .callout {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 14px 0;
+  }
+  .callout .callout-title { font-weight: 750; margin-bottom: 3px; display: flex; align-items: center; gap: 8px; }
+  .callout.critical { border-left-color: #dc2626; background: color-mix(in srgb, var(--bad-bg) 40%, var(--surface)); }
+  .callout.warn { border-left-color: #d97706; background: color-mix(in srgb, var(--warn-bg) 40%, var(--surface)); }
+  .callout.ok { border-left-color: #16a34a; background: color-mix(in srgb, var(--ok-bg) 38%, var(--surface)); }
+  .callout.info { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface)); }
+  .callout p:last-child { margin-bottom: 0; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 700; line-height: 1;
+    padding: 4px 8px; border-radius: 999px;
+    border: 1px solid transparent; white-space: nowrap;
+  }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 25%, transparent); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+  .badge.bad { background: var(--bad-bg); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 25%, transparent); }
+  .badge.critical { background: var(--critical-bg); color: var(--critical); border-color: color-mix(in srgb, var(--critical) 30%, transparent); }
+  .badge.info { background: var(--info-bg); color: var(--info); border-color: color-mix(in srgb, var(--info) 25%, transparent); }
+  .badge.muted { background: var(--surface-3); color: var(--muted); border-color: var(--border); }
+
+  /* Tables */
+  .table-wrap {
+    border: 1px solid var(--border); border-radius: 12px;
+    overflow-x: auto; background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th {
+    background: var(--surface-2); color: var(--muted);
+    font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 65%, transparent); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.mono { font-family: var(--mono); font-size: 12.5px; }
+  .table-caption { font-size: 12px; color: var(--muted); margin: 7px 2px 0; }
+  .nowrap { white-space: nowrap; }
+
+  /* Data bars */
+  .signal { margin: 11px 0; }
+  .signal-head { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; margin-bottom: 4px; }
+  .signal-head b { font-weight: 650; }
+  .signal-head span { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bar-track { height: 8px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+  .bar-fill.ok { background: #22c55e; }
+  .bar-fill.warn { background: #f59e0b; }
+  .bar-fill.bad { background: #ef4444; }
+  .bar-fill.soft { background: #94a3b8; }
+
+  /* Architecture diagram */
+  .arch {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .arch-box {
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--surface-2); padding: 12px 14px;
+  }
+  .arch-box .t { font-weight: 750; font-size: 13.5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .arch-box .d { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.5; }
+  .arch-box.app { border-color: var(--accent-border); background: var(--accent-soft); }
+  [data-theme="dark"] .arch-box.app { background: var(--accent-soft); }
+  .arch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .arch-arrow { text-align: center; color: var(--muted); font-size: 12px; letter-spacing: .05em; }
+  .arch-external { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+  /* Feature group */
+  .group-title {
+    display: flex; align-items: center; gap: 9px;
+    margin: 24px 0 9px; font-size: 15.5px; font-weight: 750;
+  }
+  .group-title .ic {
+    width: 25px; height: 25px; border-radius: 7px; display: inline-grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent-2); font-size: 13px;
+    border: 1px solid var(--accent-border);
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+  /* Checklist / roadmap */
+  .roadmap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .phase .phase-tag {
+    display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em;
+    text-transform: uppercase; margin-bottom: 5px;
+  }
+  .phase.p0 { border-top: 3px solid #dc2626; }
+  .phase.p1 { border-top: 3px solid #d97706; }
+  .phase.p2 { border-top: 3px solid #2563eb; }
+  .phase h4 { margin: 0 0 6px; }
+  .checklist { list-style: none; padding: 0; margin: 8px 0 0; }
+  .checklist li { position: relative; padding-left: 20px; margin: 7px 0; font-size: 13.5px; }
+  .checklist li::before {
+    content: ""; position: absolute; left: 1px; top: 7px;
+    width: 9px; height: 9px; border-radius: 3px; border: 1.5px solid var(--border-strong);
+  }
+
+  /* Details / lists */
+  .two-col-list { columns: 2; column-gap: 26px; }
+  .two-col-list li { break-inside: avoid; }
+  .kbd-list li { margin: 6px 0; }
+  .footer {
+    border-top: 1px solid var(--border); margin-top: 40px; padding-top: 18px;
+    color: var(--muted); font-size: 12.5px;
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
+  }
+
+  /* Mobile */
+  .scrim {
+    display: none; position: fixed; inset: 58px 0 0 0; z-index: 39;
+    background: rgba(15, 23, 42, .45);
+  }
+  @media (max-width: 1024px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .sidebar {
+      position: fixed; left: 0; top: 58px; bottom: 0; z-index: 40;
+      width: min(300px, 84vw); height: auto;
+      background: var(--surface);
+      transform: translateX(-105%);
+      transition: transform .2s ease;
+      box-shadow: var(--shadow);
+    }
+    .sidebar.open { transform: translateX(0); }
+    body.nav-open .scrim { display: block; }
+    #menuBtn { display: inline-flex; }
+    .roadmap { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2, .grid-3, .arch-row { grid-template-columns: 1fr; }
+    .arch-external { grid-template-columns: 1fr; }
+    .two-col-list { columns: 1; }
+    main { padding-top: 20px; }
+    .brand-sub { display: none; }
+    th, td { padding: 8px 9px; }
+  }
+  @media print {
+    .topbar, .sidebar, .scrim { display: none !important; }
+    .layout { display: block; }
+    main { max-width: none; padding: 0; }
+    body { background: #fff; font-size: 11px; }
+    section { break-inside: avoid; }
+    .hero, .card, .table-wrap { box-shadow: none; }
+    a { color: inherit; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <button id="menuBtn" class="btn-ghost" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
+  <a class="brand" href="#top">
+    <span class="brand-mark">P</span>
+    ProKliniK-One <span class="brand-sub">/ Analysis Report</span>
+  </a>
+  <div class="topbar-spacer"></div>
+  <button id="themeBtn" class="btn-ghost" aria-label="Toggle color theme">◐ <span>Theme</span></button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav class="toc" aria-label="Report contents">
+      <p class="toc-title">Contents</p>
+      <a href="#summary"><span class="n">01</span> Executive Summary</a>
+      <a href="#snapshot"><span class="n">02</span> Project Snapshot</a>
+      <a href="#architecture"><span class="n">03</span> Architecture Review</a>
+      <a href="#database"><span class="n">04</span> Database Findings</a>
+      <a href="#features"><span class="n">05</span> Feature Inventory</a>
+      <a href="#bugs"><span class="n">06</span> Critical Bugs</a>
+      <a href="#pending"><span class="n">07</span> Pending Work</a>
+      <a href="#quality"><span class="n">08</span> Quality &amp; Metrics</a>
+      <a href="#roadmap"><span class="n">09</span> Recommended Roadmap</a>
+      <a href="#method"><span class="n">10</span> Methodology</a>
+    </nav>
+    <div class="sidebar-note">
+      <strong>Scope.</strong> Static review of the Flutter web repository, <code>fvm flutter analyze --no-pub</code>, git history, and a read-only inspection of the <code>kz-pb.prkln.app</code> tenant PocketBase via the <code>pocketbase-one-kz</code> MCP.
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top" aria-labelledby="report-title">
+      <div class="hero-top">
+        <span class="product-tag">● Project Analysis Report</span>
+      </div>
+      <h1 id="report-title">ProKliniK-One</h1>
+      <p class="lead">
+        A multi-tenant, bilingual (English / Arabic) clinic management SaaS built with Flutter Web,
+        Provider, go_router and a split PocketBase architecture. This report covers the implemented
+        feature set, in-progress work, database shape and usage, architecture, quality metrics and
+        prioritized risks.
+      </p>
+      <div class="meta-chips">
+        <span class="chip"><b>Stack</b> Flutter 3.38.7 (FVM) · Provider · go_router</span>
+        <span class="chip"><b>Backend</b> PocketBase (central + tenant) · S3</span>
+        <span class="chip"><b>Database</b> pocketbase-one-kz → kz-pb.prkln.app</span>
+        <span class="chip"><b>Prepared</b> December 30, 2026</span>
+      </div>
+
+      <div class="kpi-grid" role="list" aria-label="Key metrics">
+        <div class="kpi" role="listitem"><div class="v">463</div><div class="l">Dart files</div></div>
+        <div class="kpi" role="listitem"><div class="v">70,608</div><div class="l">Lines of Dart (~63k hand-written)</div></div>
+        <div class="kpi" role="listitem"><div class="v">31</div><div class="l">App collections on tenant DB</div></div>
+        <div class="kpi" role="listitem"><div class="v">80</div><div class="l">Visits · 149 bookkeeping rows</div></div>
+        <div class="kpi" role="listitem"><div class="v">219</div><div class="l">TODO / FIXME markers</div></div>
+        <div class="kpi" role="listitem"><div class="v">0</div><div class="l">Errors on <code>flutter analyze</code></div></div>
+        <div class="kpi" role="listitem"><div class="v">0</div><div class="l">Automated tests</div></div>
+        <div class="kpi" role="listitem"><div class="v">5</div><div class="l">Analyzer findings (4 warn, 1 info)</div></div>
+      </div>
+    </section>
+
+    <!-- 01 SUMMARY -->
+    <section id="summary">
+      <div class="section-head">
+        <span class="eyebrow">01 · Overview</span>
+        <h2>Executive Summary</h2>
+        <p>The core clinical workflow is functional with real usage data, but security, financial correctness and several major modules are not production-ready.</p>
+      </div>
+
+      <div class="callout critical">
+        <div class="callout-title">⚠ Critical security finding</div>
+        <p>
+          In the inspected tenant PocketBase instance (<code>kz-pb.prkln.app</code>), every app collection has
+          public <code>list</code> / <code>view</code> API rules (<code>""</code>) and most also allow public
+          create / update / delete. There is no auth collection on the tenant server, permissions are enforced
+          only in the Flutter client, and S3 credentials are delivered in the organization payload. This is a
+          release blocker.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>What works today</h4>
+          <ul class="tight">
+            <li>Bilingual auth flow (login, token refresh, password reset, logout, permissions).</li>
+            <li>Patients, visits, today's visits dashboard with realtime updates, and QR lookup.</li>
+            <li>Full visit workspace: SOAP notes, forms, drugs/labs/rads with presets, procedures, supplies, prescription composer + printing.</li>
+            <li>Clinic management, schedules, inventory, catalogs and profile setup.</li>
+            <li>Bookkeeping ledger, receipts (PDF), discounts, supply movements, contracts CRUD basics.</li>
+            <li>Notifications center, FCM push, clinic calls, public patient portal (booking + patient view).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>What still needs work</h4>
+          <ul class="tight">
+            <li><strong>Security rules &amp; tenant auth</strong> on the data server.</li>
+            <li><strong>Contracts:</strong> doctor contracts API/UI, reclaimables, update/cancel bookkeeping, calculation bugs.</li>
+            <li><strong>Bookkeeping:</strong> visit updates currently generate no entries; procedure removal reversal is broken.</li>
+            <li><strong>Subscriptions &amp; payments:</strong> X-Pay checkout, plan selection, callback and feature gating are stubs/commented.</li>
+            <li><strong>Broken flows:</strong> patient creation DOB parsing, doctor-role visit history, contracts list, clinic edit overwrite, Excel download, portal booking contract id.</li>
+            <li><strong>Engineering:</strong> no tests/CI, no caching, dead code and stale TODOs.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 SNAPSHOT -->
+    <section id="snapshot">
+      <div class="section-head">
+        <span class="eyebrow">02 · Project Facts</span>
+        <h2>Project Snapshot &amp; Stack</h2>
+        <p>Repository layout, technology choices and client topology.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Details</th></tr></thead>
+          <tbody>
+            <tr><td class="nowrap"><strong>Framework</strong></td><td>Flutter <strong>3.38.7</strong>, pinned via FVM (<code>.fvmrc</code>)</td></tr>
+            <tr><td><strong>Target</strong></td><td>Web only (<code>web/</code> exists; no Android/iOS/desktop folders). PWA manifest + Firebase messaging service worker.</td></tr>
+            <tr><td><strong>State</strong></td><td><code>provider</code> with <code>ChangeNotifier</code>; ~50 providers; lazy global providers in <code>lib/providers/_main.dart</code></td></tr>
+            <tr><td><strong>Routing</strong></td><td><code>go_router</code> 17; nested <code>ShellRoute</code> + <code>StatefulShellRoute.indexedStack</code>; redirect guards for auth, visit ownership and role</td></tr>
+            <tr><td><strong>Backend</strong></td><td>PocketBase Dart SDK 0.23; central instance + per-org data instance; realtime collection subscriptions</td></tr>
+            <tr><td><strong>Storage</strong></td><td>S3 via <code>s3_dart_lite</code> (patient documents / prescription images) + PocketBase file fields (letterhead, logo, sound)</td></tr>
+            <tr><td><strong>Messaging</strong></td><td>Firebase Cloud Messaging (<code>firebase_core</code>, <code>firebase_messaging</code>), external FCM/SMS endpoints, PocketBase <code>notifications</code> collection</td></tr>
+            <tr><td><strong>Documents</strong></td><td><code>pdf</code> + <code>printing</code> (<code>PdfPreview</code>) for receipts, prescriptions, ID cards; <code>excel</code> for visits export; <code>qr_flutter</code> + <code>mobile_scanner</code></td></tr>
+            <tr><td><strong>Localization</strong></td><td>Generated ARB localizations from <code>assets/lang/app_en.arb</code> &amp; <code>app_ar.arb</code> into <code>lib/core/localization/</code>; RTL + Arabic numerals</td></tr>
+            <tr><td><strong>Config</strong></td><td>Compile-time <code>String.fromEnvironment</code> from <code>.env</code> via <code>--dart-define-from-file=.env</code>; <code>.env</code> is git-ignored</td></tr>
+            <tr><td><strong>Version</strong></td><td><code>pubspec.yaml</code>: <code>1.0.0+1</code> · <code>.env</code>: <code>APP_VERSION=0.4.0</code> (mismatch)</td></tr>
+            <tr><td><strong>Quality gates</strong></td><td>No tests, no CI; <code>very_good_analysis</code> and <code>build_runner</code> are declared but effectively unused; lints use <code>flutter_lints</code></td></tr>
+            <tr><td><strong>Docs</strong></td><td>README was the default Flutter template before this analysis; no <code>.env.example</code> or build guide</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Repository layering</h3>
+      <div class="card">
+        <pre style="margin:0; overflow-x:auto; font-family:var(--mono); font-size:12.5px; line-height:1.6; color:var(--text-soft);">lib/
+├── main.dart                 Bootstrap (Firebase, prefs, fonts, providers)
+├── router/router.dart        GoRouter tree, shells, guards
+├── pages/...                 Feature screens, dialogs and widgets
+├── providers/                ChangeNotifier state classes
+├── core/
+│   ├── api/                  PocketBase API wrappers (~42 files)
+│   ├── logic/                Bookkeeping / supply / notification transformers
+│   └── localization/         Generated l10n
+├── models/                   Hand-written models &amp; enums (Equatable)
+├── widgets/                  Shared UI components
+└── extensions/, functions/, utils/, theme/, constants/</pre>
+      </div>
+    </section>
+
+    <!-- 03 ARCHITECTURE -->
+    <section id="architecture">
+      <div class="section-head">
+        <span class="eyebrow">03 · Design Review</span>
+        <h2>Architecture &amp; Runtime Topology</h2>
+        <p>Multi-instance PocketBase layout, data flow, and an assessment of strengths and weaknesses.</p>
+      </div>
+
+      <div class="arch" aria-label="Runtime architecture diagram">
+        <div class="arch-box app">
+          <div class="t">Flutter Web App <span class="badge info">Browser / PWA</span></div>
+          <div class="d">Provider state · go_router shells &amp; guards · UI/localization · pdf/excel/qr/drawing · S3 client · FCM</div>
+        </div>
+        <div class="arch-arrow">│ &nbsp; authentication / org / constants &nbsp;&nbsp;&nbsp; │ &nbsp; tenant clinical &amp; financial data</div>
+        <div class="arch-row">
+          <div class="arch-box">
+            <div class="t">Central PocketBase <code>PB_URL</code> <span class="badge muted">one-pb.prkln.app</span></div>
+            <div class="d"><code>users</code>, <code>organizations</code> (members, <code>pb_endpoint</code>, activity, S3 config), <code>account_types</code>, statuses/types, <code>plans</code>, <code>app_permissions</code>, <code>doctors</code>, <code>specialities</code>, <code>subscriptions</code>, <code>home_forms</code>.</div>
+          </div>
+          <div class="arch-box">
+            <div class="t">Tenant PocketBase <code>pbData</code> / <code>pbPortal</code> <span class="badge muted">per organization</span></div>
+            <div class="d"><code>patients</code>, <code>visits</code>, <code>visit__data</code>, <code>patient__progress__notes</code>, <code>clinics</code>, catalogs, <code>forms</code>, <code>bookkeeping</code>, <code>contracts</code>, <code>supplies</code>, <code>notifications</code>, <code>patient__documents</code>, <code>presets</code>…</div>
+          </div>
+        </div>
+        <div class="arch-arrow">▼</div>
+        <div class="arch-external">
+          <div class="arch-box"><div class="t">S3 Bucket</div><div class="d">Patient documents, prescription captures, drawings</div></div>
+          <div class="arch-box"><div class="t">Firebase / FCM</div><div class="d">Push delivery, foreground overlays, VAPID web push</div></div>
+          <div class="arch-box"><div class="t">External Services</div><div class="d">Kutt short links · SMS endpoint · FCM notify endpoint · WhatsApp (commented)</div></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="card">
+          <h4>Client initialization flow</h4>
+          <ol class="tight">
+            <li><code>main()</code>: Firebase init, prefs, date locales, sound bytes, Google fonts → <code>MultiProvider</code>.</li>
+            <li>Route <code>/</code> redirects to stored language (<code>/en</code> or <code>/ar</code>).</li>
+            <li>Login → central <code>users</code> auth with expanded <code>org_id.members</code> → <code>PxAuth</code> sets <code>pbData</code> to <code>organization.pb_endpoint</code>.</li>
+            <li><code>ShellPage</code> waits for <code>PxAuth.organization</code> and <code>PxSubscription</code>, then blocks if <code>organization.activity != 'active'</code>.</li>
+            <li>Lazy providers bind APIs using <code>doc_id</code>/org; pages render with <code>ApiResult</code> states.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h4>PocketBase client strategy</h4>
+          <ul class="tight">
+            <li><code>pbBase</code> — static client for <code>PB_URL</code> (central).</li>
+            <li><code>pbData</code> — initialized per organization after login.</li>
+            <li><code>pbPortal</code> — unauthenticated tenant client for the public portal resolved from <code>org_id</code>.</li>
+            <li><code>@PbBase / @PbData / @PbPortal</code> annotations are markers only; no codegen.</li>
+            <li>Tenant isolation relies on separate database instances, requiring doctor records to stay in sync between central and tenant servers.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Strengths</h3>
+      <div class="grid-3">
+        <div class="card"><h4>Clear layering</h4><p class="small muted">Models → API wrappers → providers → UI is easy to follow; shared widgets and error/loading/empty states are reused across pages.</p></div>
+        <div class="card"><h4>Feature breadth</h4><p class="small muted">Clinical workspace, forms builder, presets, drawing board, PDF/print, S3 documents, inventory, notifications, patient portal.</p></div>
+        <div class="card"><h4>Localization</h4><p class="small muted">EN/AR ARB localization with RTL, Arabic numerals, date formatting and persisted language selection.</p></div>
+        <div class="card"><h4>Permissions UX</h4><p class="small muted">Granular <code>PermissionEnum</code>, role-aware screens and consistent not-permitted dialogs/templates.</p></div>
+        <div class="card"><h4>Realtime</h4><p class="small muted">Today's visits, notifications and assistant progress board subscribe to PocketBase realtime events.</p></div>
+        <div class="card"><h4>Domain transformers</h4><p class="small muted">Bookkeeping, stock movements and notification formatting are centralized in <code>core/logic</code> rather than scattered in UI.</p></div>
+      </div>
+
+      <h3>Weaknesses &amp; Risks</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Area</th><th>Findings</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Security</strong></td><td>Public tenant collection rules; no auth on tenant server; client-side-only permission checks; S3 secrets in organization payload; portal resolves arbitrary <code>org_id</code> + <code>patient_id</code> directly.</td></tr>
+            <tr><td><strong>Data integrity</strong></td><td>Multi-step writes are not transactional (visit → visit_data → bookkeeping). <code>SupplyMovementApi</code> fires async inventory/bookkeeping mutations via <code>map((x) async …)</code> without <code>await</code>.</td></tr>
+            <tr><td><strong>API consistency</strong></td><td>Mixed return contracts: <code>ApiResult&lt;T&gt;</code>, raw values, or exceptions; vague error codes; <code>dynamic</code> values in update paths.</td></tr>
+            <tr><td><strong>State lifecycle</strong></td><td>Global providers created once with APIs bound to the first user's <code>doc_id</code>/org and not reset on logout; static provider fields persist; realtime subscriptions leak (<code>PxTodayPatientProgress</code> dispose commented; unsubscribe re-subscribes).</td></tr>
+            <tr><td><strong>Scalability</strong></td><td>Many unpaginated <code>getFullList()</code> calls; client-side filtering; default PocketBase page size (30) truncates clinic lists; blobs held fully in memory.</td></tr>
+            <tr><td><strong>Maintainability</strong></td><td>~70.6k LOC across 463 files with deep paths and monoliths (<code>drugs_page.dart</code> 927 lines, <code>router.dart</code> 830, <code>portal_book_view.dart</code> 807, <code>patient_contract.dart</code> 780, <code>prescription_page.dart</code> 671). Hand-written models (no codegen despite <code>build_runner</code>); many dead/commented modules; 219 TODO/FIXME markers.</td></tr>
+            <tr><td><strong>Offline / cache</strong></td><td>No data cache/offline layer; only language/token in <code>SharedPreferences</code> and session-only prescription layout cache.</td></tr>
+            <tr><td><strong>Configuration</strong></td><td>Requires compile-time env; no env example or run docs; version mismatch between <code>.env</code> and <code>pubspec.yaml</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 04 DATABASE -->
+    <section id="database">
+      <div class="section-head">
+        <span class="eyebrow">04 · Data Layer</span>
+        <h2>Database Findings</h2>
+        <p>Queried via the <code>pocketbase-one-kz</code> MCP against tenant PocketBase <code>https://kz-pb.prkln.app</code> (authenticated admin, read-only) plus REST aggregation for totals.</p>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">Architecture confirmation</div>
+        <p>
+          The MCP server points at the <strong>tenant data PocketBase</strong>, not the central server.
+          It contains <strong>36 collections</strong> (5 system + 31 app). Collections used by the app for auth/constants
+          (<code>users</code>, <code>account_types</code>, <code>visit_status</code>, <code>visit_type</code>,
+          <code>plans</code>, <code>patient_progress_status</code>, <code>app_permissions</code>,
+          <code>specialities</code>, <code>subscriptions</code>, <code>organizations</code>, <code>home_forms</code>)
+          live on the central server at <code>PB_URL</code> (<code>one-pb.prkln.app</code>) and are not present here.
+        </p>
+      </div>
+
+      <div class="callout critical">
+        <div class="callout-title">Access-control findings (tenant DB)</div>
+        <p>
+          All app collections have <code>listRule = ""</code> and <code>viewRule = ""</code> (public).
+          Public create/update/delete are also allowed on most collections; exceptions: <code>bookkeeping</code>
+          update/delete admin-only, <code>doctors</code> delete admin-only, <code>supply__movements</code> delete admin-only,
+          <code>portal_bookings</code> delete admin-only, <code>log</code> update/delete admin-only,
+          <code>organization</code> list/create/update/delete admin-only. There is no <code>users</code>/auth collection
+          on this server, so anonymous REST callers can read/modify clinical and financial records.
+        </p>
+      </div>
+
+      <h3>Collection inventory (31 app collections)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Collection</th>
+              <th class="num">Records</th>
+              <th>Domain</th>
+              <th>Purpose / notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">patients</td><td class="num">6</td><td><span class="badge info">Clinical</span></td><td>name, phone, dob, email</td></tr>
+            <tr><td class="mono">visits</td><td class="num">80</td><td><span class="badge info">Clinical</span></td><td>doc/clinic/patient/referral/contract relations; text statuses; shift fields; 4 indexes</td></tr>
+            <tr><td class="mono">visit__data</td><td class="num">80</td><td><span class="badge info">Clinical</span></td><td>1:1 per visit; relation arrays for labs/rads/procedures/drugs/supplies/forms + JSON data + diagnosis</td></tr>
+            <tr><td class="mono">visit__formdata</td><td class="num">3</td><td><span class="badge info">Clinical</span></td><td>Filled visit forms</td></tr>
+            <tr><td class="mono">patient__formdata</td><td class="num">4</td><td><span class="badge info">Clinical</span></td><td>Patient-level assigned/filled forms</td></tr>
+            <tr><td class="mono">patient__progress__notes</td><td class="num">17</td><td><span class="badge info">Clinical</span></td><td>SOAP notes (subjective / objective / assessment / plan)</td></tr>
+            <tr><td class="mono">patient__documents</td><td class="num">8</td><td><span class="badge info">Clinical</span></td><td>S3 object keys + document type + visit linkage</td></tr>
+            <tr><td class="mono">clinics</td><td class="num">2</td><td><span class="badge ok">Operations</span></td><td>fees, follow-up duration, <code>doc_id</code> multi-relation, <code>clinic_schedule</code> JSON, prescription file</td></tr>
+            <tr><td class="mono">clinic__supplies</td><td class="num">1</td><td><span class="badge ok">Operations</span></td><td>Clinic inventory quantities</td></tr>
+            <tr><td class="mono">supplies</td><td class="num">2</td><td><span class="badge ok">Operations</span></td><td>Supply catalog (prices, units, reorder thresholds)</td></tr>
+            <tr><td class="mono">supply__movements</td><td class="num">2</td><td><span class="badge ok">Operations</span></td><td>Stock movement ledger</td></tr>
+            <tr><td class="mono">doctors</td><td class="num">2</td><td><span class="badge ok">Operations</span></td><td>Tenant-side doctor profiles used for relation expansion</td></tr>
+            <tr><td class="mono">drugs</td><td class="num">6</td><td><span class="badge ok">Catalog</span></td><td>Doctor drug catalog incl. <code>default_doses</code> JSON</td></tr>
+            <tr><td class="mono">labs</td><td class="num">5</td><td><span class="badge ok">Catalog</span></td><td>Lab requests catalog</td></tr>
+            <tr><td class="mono">rads</td><td class="num">4</td><td><span class="badge ok">Catalog</span></td><td>Radiology catalog with modality type</td></tr>
+            <tr><td class="mono">procedures</td><td class="num">1</td><td><span class="badge ok">Catalog</span></td><td>Procedures with price and discount %</td></tr>
+            <tr><td class="mono">documents</td><td class="num">2</td><td><span class="badge ok">Catalog</span></td><td>Document types, <code>is_allowed_on_portal</code> flag</td></tr>
+            <tr><td class="mono">referrals</td><td class="num">3</td><td><span class="badge ok">Catalog</span></td><td>Referral sources (includes duplicate "Walk In")</td></tr>
+            <tr><td class="mono">presets</td><td class="num">4</td><td><span class="badge ok">Catalog</span></td><td>Drug / lab / rad presets (<code>type</code>, <code>preset</code> JSON)</td></tr>
+            <tr><td class="mono">forms</td><td class="num">3</td><td><span class="badge ok">Catalog</span></td><td>Doctor form definitions</td></tr>
+            <tr><td class="mono">forms__fields</td><td class="num">8</td><td><span class="badge ok">Catalog</span></td><td>Fields: textfield / checkbox / dropdown + values JSON</td></tr>
+            <tr><td class="mono">bookkeeping</td><td class="num">149</td><td><span class="badge warn">Finance</span></td><td>Financial ledger; visit/contract/procedure/supply refs; status/due date</td></tr>
+            <tr><td class="mono">contracts</td><td class="num">0</td><td><span class="badge warn">Finance</span></td><td>Patient contracts schema (booking_application / insurance_company / not_specified)</td></tr>
+            <tr><td class="mono">doctor__contracts</td><td class="num">0</td><td><span class="badge bad">Unused</span></td><td>Doctor contract schema (types 0–5, JSON data) — no app code references it</td></tr>
+            <tr><td class="mono">notifications</td><td class="num">171</td><td><span class="badge info">Comms</span></td><td>In-app notification records with <code>user_token</code>, <code>read_by</code> JSON</td></tr>
+            <tr><td class="mono">reciept_info</td><td class="num">1</td><td><span class="badge ok">Operations</span></td><td>Receipt header/footer/address/phone presets</td></tr>
+            <tr><td class="mono">blobs</td><td class="num">4</td><td><span class="badge ok">Operations</span></td><td>Per-doctor app logo and notification sound files</td></tr>
+            <tr><td class="mono">clinical__forms</td><td class="num">1</td><td><span class="badge bad">Unused</span></td><td>Visual clinical form definition (layout JSON) — unused in code</td></tr>
+            <tr><td class="mono">portal_bookings</td><td class="num">13</td><td><span class="badge bad">Legacy</span></td><td>Portal booking requests (all Mar 2026) — current code writes visits directly</td></tr>
+            <tr><td class="mono">organization</td><td class="num">1</td><td><span class="badge bad">Legacy</span></td><td>Only id/timestamps; app uses plural <code>organizations</code> on central server</td></tr>
+            <tr><td class="mono">log</td><td class="num">0</td><td><span class="badge bad">Unused</span></td><td>Audit log schema; <code>LogApi</code> exists but is never called</td></tr>
+            <tr><td class="mono">_superusers + 4 system</td><td class="num">—</td><td><span class="badge muted">System</span></td><td><code>_superusers</code>, <code>_authOrigins</code>, <code>_externalAuths</code>, <code>_mfas</code>, <code>_otps</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Data signals</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h4>Visits (80 total, Jan–Dec 2026)</h4>
+          <div class="signal">
+            <div class="signal-head"><b>Attended vs Not Attended</b><span>55 / 25</span></div>
+            <div class="bar-track"><div class="bar-fill ok" style="width:68.75%"></div></div>
+          </div>
+          <div class="signal">
+            <div class="signal-head"><b>Visit types</b><span>Consultation 79 · Procedure 1 · Follow-up 0</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:98.75%"></div></div>
+          </div>
+          <div class="signal">
+            <div class="signal-head"><b>Progress states</b><span>In Waiting 30 · In Consultation 16 · Not Attended 28 · Done 6</span></div>
+            <div class="bar-track"><div class="bar-fill warn" style="width:37.5%"></div></div>
+          </div>
+          <div class="signal">
+            <div class="signal-head"><b>Visits using contracts</b><span>0 / 80</span></div>
+            <div class="bar-track"><div class="bar-fill soft" style="width:0%"></div></div>
+          </div>
+          <p class="small muted" style="margin-bottom:0">Referrals: 44 Walk In · 24 Online Booking · 1 other · 11 empty.</p>
+        </div>
+
+        <div class="card">
+          <h4>Financial &amp; clinical usage</h4>
+          <div class="signal">
+            <div class="signal-head"><b>Bookkeeping entries with empty status</b><span>148 / 149</span></div>
+            <div class="bar-track"><div class="bar-fill warn" style="width:99.3%"></div></div>
+          </div>
+          <div class="signal">
+            <div class="signal-head"><b>Visit data with drugs</b><span>9 / 80</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:11.25%"></div></div>
+          </div>
+          <div class="signal">
+            <div class="signal-head"><b>Visit data with labs / rads</b><span>7 / 80 each</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:8.75%"></div></div>
+          </div>
+          <div class="signal">
+            <div class="signal-head"><b>Notifications marked read (any user)</b><span>6 / 171</span></div>
+            <div class="bar-track"><div class="bar-fill bad" style="width:3.5%"></div></div>
+          </div>
+          <p class="small muted" style="margin-bottom:0">Ledger: 149 rows, net +28,700 EGP (30,300 in / −1,600 out); items dominated by <code>visit_create</code> (81) and <code>visit_no_update</code> (51); 147 auto-added; 0 contract-linked.</p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="card">
+          <h4>Schema observations</h4>
+          <ul class="tight">
+            <li>JSON-heavy: <code>clinic_schedule</code>, <code>drug_data</code>, <code>supplies_data</code>, <code>contract_data</code>, <code>preset</code>, clinical form <code>elements</code>.</li>
+            <li>Sparse indexes: many collections have 0 indexes; only <code>bookkeeping</code> (2), <code>visits</code> (4), <code>visit__data</code> (1) and a few duplicates have indexes.</li>
+            <li><code>visits</code> stores status/type/progress as free text rather than relations to central constants.</li>
+            <li><code>organization</code> collection here is not the shape expected by the app's <code>Organization</code> model.</li>
+            <li>No migrations/schema code inside the repo; schema managed externally.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Data-quality notes</h4>
+          <ul class="tight">
+            <li>Test notifications remain in the database (e.g. "Test Message Title", "Next Patient Irritated", "Pause Clinic").</li>
+            <li>One patient has an empty DOB (relevant to the patient-edit bug).</li>
+            <li>Only 3 diagnoses, 3 visit forms, 4 procedure visits, 2 supply visits, 17 progress notes — advanced clinical modules are lightly exercised.</li>
+            <li>All 13 <code>portal_bookings</code> rows are from March 2026; the collection is no longer written by current code.</li>
+            <li><code>contracts</code>, <code>doctor__contracts</code>, <code>log</code> are empty; <code>clinical__forms</code> has 1 test row.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 FEATURES -->
+    <section id="features">
+      <div class="section-head">
+        <span class="eyebrow">05 · Capabilities</span>
+        <h2>Feature Inventory</h2>
+        <p>Implemented, partial and missing capabilities grouped by product area. Status reflects code review, not marketing claims.</p>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+        <span class="badge ok">✅ Implemented</span>
+        <span class="badge warn">🟡 Partial / WIP / buggy</span>
+        <span class="badge bad">❌ Not implemented / stubbed</span>
+      </div>
+
+      <h3 class="group-title"><span class="ic">A</span> Accounts, Access &amp; Shell</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:27%">Feature</th><th style="width:12%">Status</th><th>Details</th></tr></thead>
+          <tbody>
+            <tr><td>Email/password login, validation, remember-me, token refresh</td><td><span class="badge ok">Implemented</span></td><td><code>LoginPage</code>, <code>AuthApi</code>, <code>PxAuth</code>; token stored in prefs; <code>authRefresh</code> auto-login in shell redirect.</td></tr>
+            <tr><td>Forgot password / change password / logout</td><td><span class="badge ok">Implemented</span></td><td>Password reset email via PocketBase; settings actions. Minor stale TODO comments.</td></tr>
+            <tr><td>Permissions &amp; roles</td><td><span class="badge warn">Partial</span></td><td>~50 <code>PermissionEnum</code> values + SuperAdmin/Admin/User; UI guards everywhere, but <strong>no server-side enforcement</strong>.</td></tr>
+            <tr><td>Assistant accounts</td><td><span class="badge ok">Implemented</span></td><td>Doctor-managed: add account, rename, activate/deactivate, toggle granular permissions (SuperAdmin/Admin/User locked). <em>Delete commented out, no password reset.</em></td></tr>
+            <tr><td>Doctor accounts</td><td><span class="badge warn">Partial</span></td><td>Superadmin list + activation toggle; in-app creation replaced by "contact account manager" prompt (old dialogs are dead code).</td></tr>
+            <tr><td>Self-registration / sign-up</td><td><span class="badge bad">Missing</span></td><td><code>register</code> route constant, ARB strings and avatar asset exist; no page/route/link implemented.</td></tr>
+            <tr><td>App shell guards</td><td><span class="badge ok">Implemented</span></td><td>Inactive organization screen; visit-data redirect guards for role/doctor ownership; superadmin-only views.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="group-title"><span class="ic">B</span> Public Site &amp; Patient Portal</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:27%">Feature</th><th style="width:12%">Status</th><th>Details</th></tr></thead>
+          <tbody>
+            <tr><td>Marketing landing page</td><td><span class="badge ok">Implemented</span></td><td>Hero, feature cards, FAQ, contact info + form (<code>home_forms</code>), footer, privacy policy, language switch.</td></tr>
+            <tr><td>Pricing section</td><td><span class="badge warn">Partial</span></td><td>Monthly/annual toggle with hard-coded prices; "Subscribe Now" only opens phone dialer; old pricing-card component commented out.</td></tr>
+            <tr><td>Patient portal — booking</td><td><span class="badge warn">Partial / buggy</span></td><td>Full stepper: patient create/find/QR scan, clinic, schedule, date, shift, entry number, confirmation QR + screenshot download, SMS/FCM notification. <strong>Sets <code>contract_id: '//TODO:'</code></strong>; entry numbering ignores shift.</td></tr>
+            <tr><td>Patient portal — patient view</td><td><span class="badge ok">Implemented</span></td><td>QR scan or <code>patient_id</code>; patient info, visits list, visit documents filtered by <code>is_allowed_on_portal</code>, book-appointment tile.</td></tr>
+            <tr><td>Booking links / QR cards</td><td><span class="badge ok">Implemented</span></td><td>Kutt-shortened org/clinic links; patient ID card with QR, print and image download.</td></tr>
+            <tr><td>Legacy portal request collection</td><td><span class="badge bad">Unused</span></td><td><code>portal_bookings</code> table is no longer used; portal writes visits directly.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="group-title"><span class="ic">C</span> Visits &amp; Clinical Workspace</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:27%">Feature</th><th style="width:12%">Status</th><th>Details</th></tr></thead>
+          <tbody>
+            <tr><td>Today's visits dashboard</td><td><span class="badge ok">Implemented</span></td><td>Per-clinic tabs, colored progress cards, entry number, inline status/type/progress/referral/discount/shift editing, navbar visit counter.</td></tr>
+            <tr><td>Realtime updates</td><td><span class="badge ok">Implemented</span></td><td>PocketBase <code>subscribe('*')</code> on visits; assistant progress board subscribes with date filter and auto-rotating tabs.</td></tr>
+            <tr><td>New visit dialog</td><td><span class="badge warn">Partial</span></td><td>Clinic, doctor, schedule, date, shift, type, status, progress, contract, referral, comments, duplicate check; creates visit + visit_data + bookkeeping; notifies doctor. <strong>Entry number counts all clinic visits that day, not per shift</strong>; writes are non-transactional.</td></tr>
+            <tr><td>QR scan to open visit</td><td><span class="badge ok">Implemented</span></td><td><code>mobile_scanner</code> dialog → patient lookup → new visit; QR in portal and ID card.</td></tr>
+            <tr><td>Reschedule / shift change</td><td><span class="badge ok">Implemented</span></td><td>Dialog + update + FCM staff notification; patient WhatsApp notification TODO.</td></tr>
+            <tr><td>Discounts</td><td><span class="badge ok">Implemented</span></td><td>Add/remove discount creates bookkeeping entries and sends staff FCM; total read from bookkeeping. Staff-notification TODOs are stale.</td></tr>
+            <tr><td>Complete consultation</td><td><span class="badge ok">Implemented</span></td><td>Sets <code>Done Consultation</code>, notifies assistants, navigates back.</td></tr>
+            <tr><td>Visit history table</td><td><span class="badge warn">Partial</span></td><td>Date-range table, superadmin doctor/clinic/referral filters, open visit, receipt PDF, documents, details dialog. <strong>Doctor role fails to load (null <code>_concisedVisits</code> cast)</strong>; Excel export discards bytes.</td></tr>
+            <tr><td>Progress notes / diagnosis</td><td><span class="badge ok">Implemented</span></td><td>Paginated SOAP notes, create/edit, delete only same-day, diagnosis edit, patient forms in notes, previous-visit summary (diagnosis/drugs/labs/rads/procedures).</td></tr>
+            <tr><td>Forms builder &amp; patient forms</td><td><span class="badge warn">Partial</span></td><td>CRUD forms, add/delete/rename fields, change type, edit values, assign/fill forms, <code>presentable_in_clinical_notes</code> toggle. Delimiter mismatch in values editor (<code>-</code> vs <code> - </code>).</td></tr>
+            <tr><td>Drawing / visual sheet</td><td><span class="badge ok">Implemented</span></td><td>Body front/back/side drawing board with image/color tools; saved as S3 patient document.</td></tr>
+            <tr><td>Visit forms</td><td><span class="badge ok">Implemented</span></td><td>Attach form to visit, edit values, detach; FAB also launches drawing sheet.</td></tr>
+            <tr><td>Drugs / labs / rads</td><td><span class="badge ok">Implemented</span></td><td>Selection, dose text controllers, presets CRUD + apply, desktop/mobile layouts, notifications.</td></tr>
+            <tr><td>Procedures</td><td><span class="badge warn">Partial</span></td><td>Add/remove with bookkeeping + FCM; <strong>removal bookkeeping entry never created</strong> (looks up procedure after removal).</td></tr>
+            <tr><td>Supplies in visit</td><td><span class="badge warn">Partial</span></td><td>Select, quantity control, stock validation, auto movement + bookkeeping; <strong>movement API async mutations not awaited</strong>; removal doesn't restore stock until edited?</td></tr>
+            <tr><td>Prescription composer</td><td><span class="badge ok">Implemented</span></td><td>Clinic letterhead image + draggable/resizable/scalable fields, regular/forms views, save composite image to S3, PDF printer preview. Minor TODOs (long paragraph fitting, hand tool).</td></tr>
+            <tr><td>Patient documents</td><td><span class="badge ok">Implemented</span></td><td>Upload from camera/gallery, filter/group by type, view/download; listing doesn't auto-refresh after upload until reopened.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="group-title"><span class="ic">D</span> Patients, Clinics &amp; Catalogs</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:27%">Feature</th><th style="width:12%">Status</th><th>Details</th></tr></thead>
+          <tbody>
+            <tr><td>Patient list &amp; search</td><td><span class="badge ok">Implemented</span></td><td>Paginated (10/page), search by name or exact phone, clear search.</td></tr>
+            <tr><td>Create / edit patient</td><td><span class="badge bad">Buggy</span></td><td>Dialog exists; <strong>new patient confirm crashes unless DOB picker was opened</strong> (lazy <code>DateTime.parse('')</code>); empty-DOB edits affected (1 live row has empty DOB).</td></tr>
+            <tr><td>Patient actions &amp; communication</td><td><span class="badge ok">Implemented</span></td><td>Call, WhatsApp deep link, email; auto portal link via Kutt short link + SMS on creation. <code>resendPatientLink</code> provider method has no UI trigger.</td></tr>
+            <tr><td>Clinic management</td><td><span class="badge warn">Partial</span></td><td>List/create/edit/activate/deactivate; <code>deleteClinic</code> API unused by UI; <strong>edit dialog resets prescription file and reactivates clinic</strong>; lists capped at default 30 per page.</td></tr>
+            <tr><td>Clinic schedule &amp; shifts</td><td><span class="badge ok">Implemented</span></td><td>Per-weekday schedules, shifts (start/end, visit count), add/update/delete, visits-per-shift dialog.</td></tr>
+            <tr><td>Clinic doctors, prescription, inventory</td><td><span class="badge ok">Implemented</span></td><td>Superadmin multi-select doctors, letterhead upload/delete/view, inventory list + add items.</td></tr>
+            <tr><td>Profile setup catalogs</td><td><span class="badge ok">Implemented</span></td><td>CRUD + search for drugs, labs, rads, procedures, supplies, document types (portal flag), referrals per doctor.</td></tr>
+            <tr><td>Presets</td><td><span class="badge ok">Implemented</span></td><td>CRUD and application for drug/lab/rad presets from visit workspace.</td></tr>
+            <tr><td>Doctor directory</td><td><span class="badge ok">Implemented</span></td><td>Superadmin list, call link, activate/deactivate; creation handled externally.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="group-title"><span class="ic">E</span> Finance, Contracts &amp; Inventory</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:27%">Feature</th><th style="width:12%">Status</th><th>Details</th></tr></thead>
+          <tbody>
+            <tr><td>Bookkeeping views</td><td><span class="badge ok">Implemented</span></td><td>Date-range fetch, detailed table, folded per-visit table, "other operations", manual entry, printable/previewable summary/detail.</td></tr>
+            <tr><td>Automatic bookkeeping</td><td><span class="badge warn">Partial</span></td><td>Visit create, procedure add, supply add/remove, inventory movements, discounts. <strong>Visit update/cancel/type change yields no entries</strong>; procedure removal reversal broken.</td></tr>
+            <tr><td>Patient contracts</td><td><span class="badge warn">Partial</span></td><td>Models + create/edit/activate UI + superadmin doctor filter + contract picker on new visit. <strong>List blank because <code>filteredContracts</code> is never initialized</strong>; non-superadmins can never see contracts.</td></tr>
+            <tr><td>Contract-aware calculations</td><td><span class="badge bad">Buggy/WIP</span></td><td>Visit-create branches for 3 contract types, but booking-app leg switches on <code>visitStatus</code> instead of <code>visitType</code>; insurance due-date <code>.add()</code> result discarded; insurance full coverage returns 0; procedure fee TODO.</td></tr>
+            <tr><td>Doctor contracts</td><td><span class="badge bad">Missing</span></td><td>Only models (<code>doctor_contract.dart</code>, <code>doctor_contract_data.dart</code>); no API/provider/UI; table empty and unreferenced.</td></tr>
+            <tr><td>Reclaimables / contract reports</td><td><span class="badge bad">Missing</span></td><td>Stub models with TODOs only; no monthly reports.</td></tr>
+            <tr><td>Bookkeeping filters / analytics</td><td><span class="badge bad">Missing</span></td><td>Income/expense filter, graphs, referral split/filter, edit/void entries (API disallows update/delete) all absent.</td></tr>
+            <tr><td>Receipts</td><td><span class="badge ok">Implemented</span></td><td>Receipt info CRUD (multiple), PDF receipt via <code>PdfPreview</code> (roll 80/57, A4/A5), QR, logo, receipt selection dialog.</td></tr>
+            <tr><td>Supply movements</td><td><span class="badge warn">Partial</span></td><td>Table view, date filter, print, manual movement incl. inter-clinic transfer (two records); async side effects not awaited; direction heuristic uses Arabic substring; initial-stock dialog TODO note.</td></tr>
+            <tr><td>Excel visits export</td><td><span class="badge bad">Broken</span></td><td>Workbook generation works but <code>VisitsPage</code> ignores returned bytes — no browser download; also checks wrong permission (<code>PrintReciept</code>).</td></tr>
+            <tr><td>Subscription</td><td><span class="badge warn">Partial/read-only</span></td><td>Status card (active/grace/inactive) + expiry push; <strong>inactive state never resolves</strong> (inverted getter). Plan selection dialog commented out; X-Pay/DocSubPay/payment callback commented/uninitialized; features not gated by subscription.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="group-title"><span class="ic">F</span> Notifications, Settings &amp; Utilities</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:27%">Feature</th><th style="width:12%">Status</th><th>Details</th></tr></thead>
+          <tbody>
+            <tr><td>Notification center</td><td><span class="badge ok">Implemented</span></td><td>Paginated list, unread highlight, mark-read per user, realtime subscription to new notifications.</td></tr>
+            <tr><td>FCM push</td><td><span class="badge ok">Implemented</span></td><td>Permission request, token fetch, foreground/opened overlays, token saved to user; external FCM endpoint called for visit/procedure/discount/shift/type/status/clinic-call/portal-booking/subscription events. Saving foreground messages to PB deferred (TODO).</td></tr>
+            <tr><td>Clinic calls</td><td><span class="badge ok">Implemented</span></td><td>Staff popup menu with predefined calls (next patient, collect/return fees dialog, pause/resume, etc.) via FCM.</td></tr>
+            <tr><td>SMS</td><td><span class="badge ok">Implemented</span></td><td>Portal link and booking confirmation via external SMS endpoint; errors ignored.</td></tr>
+            <tr><td>WhatsApp integration</td><td><span class="badge bad">Commented out</span></td><td><code>whatsapp_api.dart</code>, <code>px_whatsapp.dart</code> and models are fully commented; only <code>wa.me</code> link from patient card exists. <code>WA_*</code> env keys unused.</td></tr>
+            <tr><td>Settings page</td><td><span class="badge ok">Implemented</span></td><td>Account info + superadmin badge, receipt settings, notification status + tutorial, app logo/sound upload (non-doctors), language, share booking link, change password, logout, changelog, version. First-run blob creation is fire-and-forget.</td></tr>
+            <tr><td>Kutt short links</td><td><span class="badge ok">Implemented</span></td><td>Falls back to original URL on failure; used for booking links and patient portal links.</td></tr>
+            <tr><td>Subscription payment UI</td><td><span class="badge bad">Broken</span></td><td><code>OrderDetailsPage</code> crashes on null <code>_xPayResponse!</code>; <code>TransactionPage</code> awaits uninitialized <code>_proceed</code>; X-Pay API and DocSubPay API commented out.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 06 BUGS -->
+    <section id="bugs">
+      <div class="section-head">
+        <span class="eyebrow">06 · Defects</span>
+        <h2>Critical Bugs &amp; Blockers</h2>
+        <p>Concrete defects verified in code, ordered by severity. File names are relative to <code>lib/</code>.</p>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <span class="badge critical">Critical</span><span class="badge bad">High</span><span class="badge warn">Medium</span><span class="badge muted">Low</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:9%">Severity</th><th style="width:44%">Issue</th><th>Location</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="badge critical">Critical</span></td>
+              <td>Tenant PocketBase rules are public; no auth on <code>kz-pb</code>; PHI/financial data and S3 credentials exposed client-side.</td>
+              <td class="mono">PocketBase rules · models/organization.dart</td>
+            </tr>
+            <tr>
+              <td><span class="badge bad">High</span></td>
+              <td>New patient creation throws <code>FormatException</code> (<code>DateTime.parse('')</code>) unless DOB picker opened first; edits of empty-DOB patients affected.</td>
+              <td class="mono">pages/.../create_edit_patient_dialog.dart:50,214</td>
+            </tr>
+            <tr>
+              <td><span class="badge bad">High</span></td>
+              <td>Doctor role visit history crashes / never loads (uses null <code>_concisedVisits</code> instead of <code>_result</code>).</td>
+              <td class="mono">providers/px_visit_filter.dart:53-57</td>
+            </tr>
+            <tr>
+              <td><span class="badge bad">High</span></td>
+              <td>Patient contracts list blank on load; non-superadmins can never populate <code>filteredContracts</code>.</td>
+              <td class="mono">providers/px_patient_contracts.dart:31-44 · contracts_page.dart:153</td>
+            </tr>
+            <tr>
+              <td><span class="badge bad">High</span></td>
+              <td>Patient portal booking sets <code>contract_id: '//TODO:'</code> (invalid/non-empty relation).</td>
+              <td class="mono">providers/px_patient_portal.dart:316</td>
+            </tr>
+            <tr>
+              <td><span class="badge bad">High</span></td>
+              <td>Visit updates no longer create bookkeeping entries (<code>fromVisitUpdate</code> returns <code>[]</code>; extension empty).</td>
+              <td class="mono">core/logic/bookkeeping_transformer.dart:179 · bookkeeping_transformer_ext.dart:239-248</td>
+            </tr>
+            <tr>
+              <td><span class="badge bad">High</span></td>
+              <td>Procedure removal never writes reversal entry (looks up removed procedure after removal).</td>
+              <td class="mono">core/api/visit_data_api.dart:316-350</td>
+            </tr>
+            <tr>
+              <td><span class="badge bad">High</span></td>
+              <td>Contract bookkeeping errors: booking-app leg switches on <code>visit_status</code>; insurance due-date mutation discarded; insurance full coverage = 0.</td>
+              <td class="mono">core/logic/bookkeeping_transformer_ext.dart:127-135, 219-231, 744-755</td>
+            </tr>
+            <tr>
+              <td><span class="badge bad">High</span></td>
+              <td>Editing a clinic silently clears <code>prescription_file</code> and sets <code>is_active: true</code>.</td>
+              <td class="mono">pages/.../create_edit_clinic_dialog.dart:278-294</td>
+            </tr>
+            <tr>
+              <td><span class="badge bad">High</span></td>
+              <td>Excel export produces no file: returned bytes ignored; wrong permission checked.</td>
+              <td class="mono">pages/.../visits_page.dart:285-292 · excel_file_prep.dart</td>
+            </tr>
+            <tr>
+              <td><span class="badge bad">High</span></td>
+              <td>Subscription payment flow crashes (null <code>_xPayResponse!</code>; uninitialized <code>_proceed</code>); X-Pay/DocSubPay commented out.</td>
+              <td class="mono">my_subscription_page/.../order_details_page.dart:276-315 · transaction_page.dart:62-78</td>
+            </tr>
+            <tr>
+              <td><span class="badge warn">Medium</span></td>
+              <td>Supply movement side effects not awaited (<code>map(... async)</code>); stock/bookkeeping may not complete and errors disappear.</td>
+              <td class="mono">core/api/supply_movement_api.dart:52-109</td>
+            </tr>
+            <tr>
+              <td><span class="badge warn">Medium</span></td>
+              <td>Entry numbers computed from all clinic visits that day, not per shift; portal <code>isInSameShift</code> only checks schedule containment.</td>
+              <td class="mono">add_new_visit_dialog.dart:167 · models/visits/visit.dart:171-173 · px_patient_portal.dart:262-288</td>
+            </tr>
+            <tr>
+              <td><span class="badge warn">Medium</span></td>
+              <td>Subscription inactive state never set (inverted getter checks <code>is_currently_active == true</code>).</td>
+              <td class="mono">providers/px_subscription.dart:56-74</td>
+            </tr>
+            <tr>
+              <td><span class="badge warn">Medium</span></td>
+              <td>Clinic list/detail APIs use unpaginated default page (30) — truncation risk.</td>
+              <td class="mono">core/api/clinics_api.dart:27,51</td>
+            </tr>
+            <tr>
+              <td><span class="badge warn">Medium</span></td>
+              <td>Realtime subscription leaked: <code>unSubscribe</code> re-subscribes instead of unsubscribing; <code>dispose</code> commented out.</td>
+              <td class="mono">providers/px_today_patient_progress.dart:80-90</td>
+            </tr>
+            <tr>
+              <td><span class="badge muted">Low</span></td>
+              <td><code>PxBlobs</code> first-run creates missing blob rows fire-and-forget; settings may stay loading until reload.</td>
+              <td class="mono">providers/px_blobs.dart:28-39</td>
+            </tr>
+            <tr>
+              <td><span class="badge muted">Low</span></td>
+              <td>Dead / broken modules: <code>AddDoctorAccountDialog</code>, <code>AccountCreatedDialog</code>, <code>select_subscription_dialog</code>, pricing card, WhatsApp API, X-Pay API, DocSubPay API, visit overview page, <code>LogApi</code>.</td>
+              <td class="mono">multiple files</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 07 PENDING -->
+    <section id="pending">
+      <div class="section-head">
+        <span class="eyebrow">07 · Backlog</span>
+        <h2>Pending Work</h2>
+        <p>Consolidated backlog from code TODOs, comments and verified gaps — grouped by workstream.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>1 · Security hardening <span class="badge critical">Blocker</span></h4>
+          <ul class="tight">
+            <li>Lock tenant PocketBase rules; add auth/authorization on tenant data.</li>
+            <li>Move permission/ownership checks server-side.</li>
+            <li>Remove S3 secrets from client payload (presigned URLs/proxy).</li>
+            <li>Scope patient-portal endpoints to minimal token-based access.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>2 · Contracts completion</h4>
+          <ul class="tight">
+            <li>Fix patient contract list initialization/filtering.</li>
+            <li>Finish visit create/update/cancel contract finances &amp; due dates.</li>
+            <li>Doctor contracts API/UI; reclaimables/monthly reports; fee overrides for consultation/followup/procedure.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>3 · Bookkeeping completion</h4>
+          <ul class="tight">
+            <li>Regenerate/adjust entries on visit update/cancel/type/attendance changes.</li>
+            <li>Fix procedure-removal reversal entry.</li>
+            <li>Income/expense filters, charts, referral-based splitting, edit/void entries, reliable reports.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>4 · Subscription &amp; payments</h4>
+          <ul class="tight">
+            <li>Plan selection, X-Pay integration, payment callback (<code>transaction</code> route), subscription DB updates.</li>
+            <li>Enforce subscription state (not just org activity); fix inactive-state logic.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>5 · Patient portal</h4>
+          <ul class="tight">
+            <li>Fix <code>contract_id</code>; correct per-shift entry numbering.</li>
+            <li>Decide fate of legacy <code>portal_bookings</code>; secure public endpoints.</li>
+            <li>Visit-details SMS/WhatsApp notification with entry number; portal resend-link UI.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>6 · Accounts &amp; admin</h4>
+          <ul class="tight">
+            <li>Registration/sign-up or remove dead register strings/route/assets.</li>
+            <li>Doctor onboarding decision (currently contact-manager only).</li>
+            <li>Assistant deletion/reset password; clinic delete UI.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>7 · Exports &amp; printing</h4>
+          <ul class="tight">
+            <li>Implement actual Excel file download.</li>
+            <li>Receipt default selection / multiple receipts.</li>
+            <li>Prescription long-paragraph fitting, drawing hand tool.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>8 · Communications &amp; inventory</h4>
+          <ul class="tight">
+            <li>Decide WhatsApp integration (currently dead); FCM foreground persistence if desired; SMS/FCM error handling.</li>
+            <li>Verify initial stock / movement flows; replace Arabic-substring direction heuristic with explicit direction.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>9 · Engineering foundations</h4>
+          <ul class="tight">
+            <li>Unit tests for transformers/contracts, widget/integration tests, CI.</li>
+            <li>API caching/offline; consistent typed errors; transaction/batch backend endpoints.</li>
+            <li>Refactor monoliths; paginate all lists; update README/env example; align app versions; remove dead code &amp; unused collections.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 QUALITY -->
+    <section id="quality">
+      <div class="section-head">
+        <span class="eyebrow">08 · Engineering Health</span>
+        <h2>Quality &amp; Metrics</h2>
+        <p>Static analysis, code-size profile and repository hygiene signals.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4><code>fvm flutter analyze --no-pub</code></h4>
+          <p class="small muted">Result: <strong>5 issues found</strong> in 2.5 s — no errors.</p>
+          <ul class="tight small">
+            <li><span class="badge warn">warning</span> Unused import <code>patient_contract.dart</code> — <code>core/logic/bookkeeping_transformer.dart:6</code></li>
+            <li><span class="badge warn">warning</span> Unused local <code>_item_name</code> — <code>bookkeeping_transformer.dart:59</code></li>
+            <li><span class="badge warn">warning</span> Unused local <code>_type</code> — <code>bookkeeping_transformer.dart:60</code></li>
+            <li><span class="badge warn">warning</span> Unused field <code>_attended_id</code> — <code>bookkeeping_transformer_ext.dart:8</code></li>
+            <li><span class="badge muted">info</span> <code>avoid_print</code> — <code>visit_status_row.dart:56</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Repository hygiene</h4>
+          <ul class="tight small">
+            <li><strong>Tests:</strong> none (<code>*_test.dart</code> absent); no CI workflow.</li>
+            <li><strong>TODOs:</strong> 219 TODO/FIXME markers (many stale comments for completed work); 101 <code>@permission</code>/<code>code_nav</code> markers.</li>
+            <li><strong>Config:</strong> <code>.env</code> git-ignored (good); no example file; README was default template.</li>
+            <li><strong>Dev deps:</strong> <code>very_good_analysis</code> and <code>build_runner</code> present but unused.</li>
+            <li><strong>Recent git focus:</strong> contract-aware bookkeeping, presets, progress notes/SOAP, prescription layout, visit UI refactors.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Largest files</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th class="num">Lines</th><th>Observation</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">lib/core/localization/app_localizations.dart</td><td class="num">3,896</td><td>Generated localization (not hand-written)</td></tr>
+            <tr><td class="mono">.../visit_data_page/pages/3_drugs_page/drugs_page.dart</td><td class="num">927</td><td>Monolith noted in its own TODOs ("1000+ lines is too much")</td></tr>
+            <tr><td class="mono">lib/router/router.dart</td><td class="num">830</td><td>Single large router tree</td></tr>
+            <tr><td class="mono">.../patient_portal_page/views/portal_book_view.dart</td><td class="num">807</td><td>Booking stepper UI/logic in one widget</td></tr>
+            <tr><td class="mono">lib/models/contracts/patient_contract.dart</td><td class="num">780</td><td>Contract data classes + calculations</td></tr>
+            <tr><td class="mono">.../8_prescription_page/prescription_page.dart</td><td class="num">671</td><td>Prescription composer</td></tr>
+            <tr><td class="mono">.../supply_movements_page/widgets/add_supply_movement_dialog.dart</td><td class="num">613</td><td>Large form dialog</td></tr>
+            <tr><td class="mono">.../clinics_page/widgets/clinic_schedule_dialog.dart</td><td class="num">574</td><td>Schedule editor</td></tr>
+            <tr><td class="mono">.../visit_data_page/widgets/patient_documents_view_dialog.dart</td><td class="num">570</td><td>Documents viewer</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">Total: 70,608 lines across 463 Dart files (~62.8k excluding generated localization files).</p>
+    </section>
+
+    <!-- 09 ROADMAP -->
+    <section id="roadmap">
+      <div class="section-head">
+        <span class="eyebrow">09 · Next Steps</span>
+        <h2>Recommended Roadmap</h2>
+        <p>Suggested sequencing to move from WIP to a safe, reliable production release.</p>
+      </div>
+
+      <div class="roadmap">
+        <div class="card phase p0">
+          <span class="phase-tag" style="color:#dc2626">P0 · Security &amp; data safety</span>
+          <h4>Lock down before anything else</h4>
+          <ul class="checklist">
+            <li>Replace tenant collection rules with authenticated, tenant-scoped rules; add tenant authentication (or proxy all tenant access through an authenticated backend).</li>
+            <li>Enforce permissions and visit ownership server-side.</li>
+            <li>Stop returning S3 secrets to clients — use presigned URLs or server-side upload/download.</li>
+            <li>Restrict patient portal to minimal token-based/whitelisted endpoints.</li>
+          </ul>
+        </div>
+
+        <div class="card phase p1">
+          <span class="phase-tag" style="color:#b45309">P1 · Correctness &amp; core WIP</span>
+          <h4>Fix blockers, finish contracts/billing</h4>
+          <ul class="checklist">
+            <li>Fix patient create DOB, doctor visits filter, contracts list, clinic edit overwrite, portal contract id, Excel download, subscription inactive logic.</li>
+            <li>Fix procedure-removal and visit-update bookkeeping; correct contract math &amp; due dates; transaction-safe writes and awaited supply mutations.</li>
+            <li>Finish contracts (patient + doctor + reclaimables), bookkeeping reporting, subscription checkout &amp; feature gating.</li>
+            <li>Per-shift entry numbering; portal booking end-to-end test.</li>
+          </ul>
+        </div>
+
+        <div class="card phase p2">
+          <span class="phase-tag" style="color:#1d4ed8">P2 · Engineering foundations</span>
+          <h4>Make it maintainable and testable</h4>
+          <ul class="checklist">
+            <li>Unit tests for financial transformers/models; widget/integration tests for critical flows; CI + stricter lints.</li>
+            <li>Typed API result consistency; pagination for all list APIs; caching/offline strategy.</li>
+            <li>Refactor monoliths (drugs page, router, portal booking, contract model); remove dead code/unused collections.</li>
+            <li>Add <code>.env.example</code>, build/run docs, version automation, and align app version labels.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 METHOD -->
+    <section id="method">
+      <div class="section-head">
+        <span class="eyebrow">10 · Appendix</span>
+        <h2>Methodology &amp; Caveats</h2>
+      </div>
+      <div class="card">
+        <ul class="tight">
+          <li><strong>Code review:</strong> read-only inspection of the Flutter project in <code>one/</code> (463 Dart files), routing, providers, API wrappers, transformers, models, pages/widgets, ARB localizations and git history.</li>
+          <li><strong>Static analysis:</strong> <code>fvm flutter analyze --no-pub</code> (no source changes); result: 5 benign findings, 0 errors.</li>
+          <li><strong>Database:</strong> authenticated admin access through the <code>pocketbase-one-kz</code> MCP server targeting <code>https://kz-pb.prkln.app</code>; collection schemas, rules and record counts retrieved; aggregate statistics computed from read-only REST record queries on December 30, 2026.</li>
+          <li><strong>Scope caveat:</strong> the central PocketBase instance (<code>one-pb.prkln.app</code>, configured via <code>PB_URL</code>) was not reachable with the available credentials and is documented from code references only (auth, organizations, constants, plans, subscriptions, doctors, specialities, home forms). Its schema and rules should be audited separately.</li>
+          <li><strong>No modifications:</strong> the analysis itself made no project changes; this HTML report and the updated README were written afterward as documentation deliverables.</li>
+        </ul>
+      </div>
+
+      <footer class="footer">
+        <span>ProKliniK-One · Project Analysis Report · December 30, 2026</span>
+        <span>Generated from repository + <code>pocketbase-one-kz</code> tenant data snapshot</span>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var themeBtn = document.getElementById('themeBtn');
+  var menuBtn = document.getElementById('menuBtn');
+  var sidebar = document.getElementById('sidebar');
+  var scrim = document.getElementById('scrim');
+
+  try {
+    var saved = localStorage.getItem('pk-analysis-theme');
+    if (saved === 'dark' || saved === 'light') root.dataset.theme = saved;
+  } catch (e) {}
+
+  function refreshThemeLabel() {
+    if (!themeBtn) return;
+    var span = themeBtn.querySelector('span');
+    if (span) span.textContent = root.dataset.theme === 'dark' ? 'Light' : 'Dark';
+  }
+  refreshThemeLabel();
+
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('pk-analysis-theme', next); } catch (e) {}
+      refreshThemeLabel();
+    });
+  }
+
+  function closeNav() {
+    if (!sidebar) return;
+    sidebar.classList.remove('open');
+    document.body.classList.remove('nav-open');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+  }
+  function openNav() {
+    if (!sidebar) return;
+    sidebar.classList.add('open');
+    document.body.classList.add('nav-open');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'true');
+  }
+  if (menuBtn && sidebar) {
+    menuBtn.addEventListener('click', function () {
+      if (sidebar.classList.contains('open')) closeNav(); else openNav();
+    });
+  }
+  if (scrim) scrim.addEventListener('click', closeNav);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeNav();
+  });
+  document.querySelectorAll('.toc a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (window.matchMedia('(max-width: 1024px)').matches) closeNav();
+    });
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var byId = {};
+  links.forEach(function (a) {
+    var id = a.getAttribute('href').slice(1);
+    byId[id] = a;
+  });
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (l) { l.classList.remove('active'); });
+        var link = byId[entry.target.id];
+        if (link) link.classList.add('active');
+      });
+    }, { rootMargin: '-18% 0px -72% 0px', threshold: 0 });
+    document.querySelectorAll('main section[id]').forEach(function (s) {
+      observer.observe(s);
+    });
+  }
+})();
+</script>
+</body>
+</html>
