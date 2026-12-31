@@ -129,7 +129,8 @@ class PxAuth extends ChangeNotifier {
 
   // static String get doc_id_static_getter => _auth!.record.id;
 
-  bool get isUserNotDoctor => _user?.account_type.name_en != 'Doctor';
+  bool get isUserNotDoctor =>
+      _user != null && _user!.account_type.name_en != 'Doctor';
 
   bool isLoggedInUserSuperAdmin() {
     final _pxConst = context.read<PxAppConstants>();

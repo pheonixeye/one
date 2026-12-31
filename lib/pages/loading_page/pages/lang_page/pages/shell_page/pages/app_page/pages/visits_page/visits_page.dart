@@ -54,7 +54,7 @@ class _VisitsPageState extends State<VisitsPage> {
       builder: (context, a, d, v, l, _) {
         while (a.constants == null ||
             d.allDoctors == null ||
-            v.concisedVisits == null) {
+            v.result == null) {
           return CentralLoading();
         }
         //@permission
@@ -73,12 +73,12 @@ class _VisitsPageState extends State<VisitsPage> {
               Expanded(
                 child: Builder(
                   builder: (context) {
-                    while (v.concisedVisits == null || a.constants == null) {
+                    while (v.result == null || a.constants == null) {
                       return CentralLoading();
                     }
-                    while (v.concisedVisits is ApiErrorResult) {
+                    while (v.result is ApiErrorResult) {
                       return CentralError(
-                        code: (v.concisedVisits as ApiErrorResult).errorCode,
+                        code: (v.result as ApiErrorResult).errorCode,
                         toExecute: v.retry,
                       );
                     }

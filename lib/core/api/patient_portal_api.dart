@@ -7,6 +7,7 @@ import 'package:one/errors/code_to_error.dart';
 import 'package:one/models/app_constants/account_type.dart';
 import 'package:one/models/bookkeeping/bookkeeping_item.dart';
 import 'package:one/models/clinic/clinic.dart';
+import 'package:one/models/contracts/patient_contract.dart';
 import 'package:one/models/doctor_items/pi_referral.dart';
 import 'package:one/models/organization.dart';
 import 'package:one/models/patient.dart';
@@ -143,7 +144,28 @@ class PatientPortalApi {
     }
   }
 
-  static const _visitsExpand = 'doc_id, clinic_id, patient_id, referral_id';
+  static const _visitsExpand =
+      'doc_id, clinic_id, patient_id, referral_id, contract_id';
+
+  @PbPortal()
+  Future<ApiResult<List<PatientContract>>> fetchContracts() async {
+    try {
+      final _result = await PocketbaseHelper().pbPortal
+          .collection('contracts')
+          .getFullList(sort: 'name_en');
+
+      final _contracts = _result
+          .map((e) => PatientContract.fromJson(e.toJson()))
+          .toList();
+
+      return ApiDataResult<List<PatientContract>>(data: _contracts);
+    } on ClientException catch (e) {
+      return ApiErrorResult<List<PatientContract>>(
+        errorCode: AppErrorCode.clientException.code,
+        originalErrorMessage: e.toString(),
+      );
+    }
+  }
 
   @PbPortal()
   Future<ApiResult<List<VisitExpanded>>> fetchVisitsOfOnePatient() async {

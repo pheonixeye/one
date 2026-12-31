@@ -1890,6 +1890,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contractInformation => 'Contract Information';
 
   @override
+  String get contract => 'Contract';
+
+  @override
   String get shift => 'Shift';
 
   @override

@@ -1882,6 +1882,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get contractInformation => 'تفاصيل العقد';
 
   @override
+  String get contract => 'العقد';
+
+  @override
   String get shift => 'الفترة';
 
   @override

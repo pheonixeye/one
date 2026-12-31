@@ -1,9 +1,9 @@
-import 'package:one/models/visits/visit.dart';
-import 'package:one/models/visits/visits_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:one/core/api/_api_result.dart';
 import 'package:one/core/api/visit_filter_api.dart';
+import 'package:one/models/visits/visit.dart';
+import 'package:one/models/visits/visits_filter.dart';
 import 'package:one/providers/px_auth.dart';
 import 'package:provider/provider.dart';
 
@@ -18,11 +18,33 @@ class PxVisitFilter extends ChangeNotifier {
   ApiResult<VisitExpanded>? _expandedSingleVisit;
   ApiResult<VisitExpanded>? get expandedSingleVisit => _expandedSingleVisit;
 
-  ApiResult<List<VisitExpanded>>? _concisedVisits;
-  ApiResult<List<VisitExpanded>>? get concisedVisits => _concisedVisits;
+  /// Raw result of the date-range query. Role scoping and the selected filter
+  /// are applied when deriving [filteredConcisedVisits], so role data (auth and
+  /// app constants) is always read after it is ready.
+  ApiResult<List<VisitExpanded>>? _result;
+  ApiResult<List<VisitExpanded>>? get result => _result;
 
-  final List<VisitExpanded> _filteredConcisedVisits = [];
-  List<VisitExpanded> get filteredConcisedVisits => _filteredConcisedVisits;
+  List<VisitExpanded> get filteredConcisedVisits {
+    final result = _result;
+    if (result is! ApiDataResult<List<VisitExpanded>>) {
+      return const <VisitExpanded>[];
+    }
+
+    final auth = context.read<PxAuth>();
+    final canSeeAll =
+        auth.isLoggedInUserSuperAdmin() || auth.isUserNotDoctor;
+    final scopedVisits = canSeeAll
+        ? result.data
+        : result.data.where((e) => e.doc_id == auth.doc_id).toList();
+
+    return switch (_filter) {
+      VisitsFilter.no_filter => scopedVisits,
+      VisitsFilter.by_doctor => _filterByDoctor(scopedVisits, _filterId),
+      VisitsFilter.by_clinic => _filterByClinic(scopedVisits, _filterId),
+      VisitsFilter.by_referral =>
+        _filterByReferral(scopedVisits, _filterId),
+    };
+  }
 
   final _now = DateTime.now();
 
@@ -37,29 +59,11 @@ class PxVisitFilter extends ChangeNotifier {
       DateFormat('yyyy-MM-dd', 'en').format(to.copyWith(day: to.day + 1));
 
   Future<void> _fetchConcisedVisitsOfDateRange() async {
-    final _auth = context.read<PxAuth>();
-
-    final _result = await api.fetctVisitsOfDateRange(
+    _result = await api.fetctVisitsOfDateRange(
       from: formattedFrom,
       to: formattedTo,
     );
-    //filter visits according to doctor / super-user / user
-    if (context.mounted &&
-        (_auth.isLoggedInUserSuperAdmin() || _auth.isUserNotDoctor)) {
-      //super-admin and user can see all visits
-      _concisedVisits = _result;
-    } else {
-      //doctor can see his visits only
-      final _data =
-          (_concisedVisits as ApiDataResult<List<VisitExpanded>>).data;
-      final _filteredByDoctor = _data
-          .where((e) => e.doc_id == _auth.doc_id)
-          .toList();
-      _concisedVisits = ApiDataResult(data: _filteredByDoctor);
-    }
-    _filteredConcisedVisits.clear();
     notifyListeners();
-    filterVisits(_filter, _filterId);
   }
 
   Future<void> retry() async => await _fetchConcisedVisitsOfDateRange();
@@ -72,7 +76,6 @@ class PxVisitFilter extends ChangeNotifier {
     _to = to;
     notifyListeners();
     await _fetchConcisedVisitsOfDateRange();
-    // filterVisits(_filter, _filterId);
   }
 
   Future<void> fetchOneExpandedVisit(String visit_id) async {
@@ -91,13 +94,10 @@ class PxVisitFilter extends ChangeNotifier {
   String _filterId = '';
   String get filterId => _filterId;
 
-  void _setVisitsfilter(VisitsFilter value, [String filterId = '']) {
-    _filter = value;
-    _filterId = filterId;
-    notifyListeners();
-  }
-
-  List<VisitExpanded> _filterByDoctor(List<VisitExpanded> data, String doc_id) {
+  List<VisitExpanded> _filterByDoctor(
+    List<VisitExpanded> data,
+    String doc_id,
+  ) {
     return data.where((e) => e.doc_id == doc_id).toList();
   }
 
@@ -116,17 +116,8 @@ class PxVisitFilter extends ChangeNotifier {
   }
 
   void filterVisits(VisitsFilter value, String id) {
-    _setVisitsfilter(value, id);
-    _filteredConcisedVisits.clear();
-    notifyListeners();
-    final _data = (_concisedVisits as ApiDataResult<List<VisitExpanded>>).data;
-    final _filtered = switch (_filter) {
-      VisitsFilter.no_filter => _data,
-      VisitsFilter.by_doctor => _filterByDoctor(_data, id),
-      VisitsFilter.by_clinic => _filterByClinic(_data, id),
-      VisitsFilter.by_referral => _filterByReferral(_data, id),
-    };
-    _filteredConcisedVisits.addAll(_filtered);
+    _filter = value;
+    _filterId = id;
     notifyListeners();
   }
 }

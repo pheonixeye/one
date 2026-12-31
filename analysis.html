@@ -465,17 +465,17 @@
         <span class="chip"><b>Stack</b> Flutter 3.38.7 (FVM) · Provider · go_router</span>
         <span class="chip"><b>Backend</b> PocketBase (central + tenant) · S3</span>
         <span class="chip"><b>Database</b> pocketbase-one-kz → kz-pb.prkln.app</span>
-        <span class="chip"><b>Updated</b> December 30, 2026 (after recent fixes)</span>
+        <span class="chip"><b>Updated</b> December 31, 2026 (after supply/procedure bookkeeping fixes)</span>
       </div>
 
       <div class="kpi-grid" role="list" aria-label="Key metrics">
         <div class="kpi" role="listitem"><div class="v">464</div><div class="l">Dart files</div></div>
-        <div class="kpi" role="listitem"><div class="v">71,143</div><div class="l">Lines of Dart (~63k hand-written)</div></div>
+        <div class="kpi" role="listitem"><div class="v">71,208</div><div class="l">Lines of Dart (~63k hand-written)</div></div>
         <div class="kpi" role="listitem"><div class="v">31</div><div class="l">App collections on tenant DB</div></div>
-        <div class="kpi" role="listitem"><div class="v">80</div><div class="l">Visits · 149 bookkeeping rows</div></div>
-        <div class="kpi" role="listitem"><div class="v">216</div><div class="l">TODO / FIXME markers</div></div>
+        <div class="kpi" role="listitem"><div class="v">82</div><div class="l">Visits · 159 bookkeeping rows</div></div>
+        <div class="kpi" role="listitem"><div class="v">211</div><div class="l">TODO / FIXME markers</div></div>
         <div class="kpi" role="listitem"><div class="v">0</div><div class="l">Errors on <code>flutter analyze</code></div></div>
-        <div class="kpi" role="listitem"><div class="v">0</div><div class="l">Automated tests</div></div>
+        <div class="kpi" role="listitem"><div class="v">12</div><div class="l">Local regression tests passing <span title="test/ is git-ignored">*</span></div></div>
         <div class="kpi" role="listitem"><div class="v">1</div><div class="l">Analyzer finding (info only)</div></div>
       </div>
     </section>
@@ -502,12 +502,13 @@
       <div class="callout ok">
         <div class="callout-title">✓ Recent fixes reflected in this reanalysis</div>
         <p>
-          <strong>Contracts list</strong> now derives visibility from a single API result (fixes blank list,
-          error handling, role-timing race and stale refresh). <strong>Clinic editing</strong> preserves
-          <code>is_active</code> and <code>prescription_file</code>. <strong>Patient DOB parsing</strong> uses
-          <code>tryParse</code> (crash removed; silent no-op edge case remains). <strong>Contract-aware
-          bookkeeping</strong> is now implemented for visit create + append-only update deltas in
-          <code>bookkeeping_transformer_ext_2.dart</code> (untested). Analyzer warnings cleared; only one info remains.
+          <strong>Contract-aware visit bookkeeping (<code>_2</code>)</strong> now has <strong>12 passing regression tests</strong>
+          covering create/update, contract splits, attendance reversals, type deltas and policy changes (test file is local because
+          <code>/test</code> is git-ignored). <strong>Procedure removal</strong> now reads the pre-removal visit data and creates the
+          reversal bookkeeping entry. <strong>Supply flow</strong>: movement/inventory/bookkeeping mutations are awaited, visit-supply
+          quantity state syncs/clamps, removal restores stock immediately, reversal bookkeeping signs are corrected, manual movements
+          parse optional visits safely, and <code>IN_IN</code> direction works in both English and Arabic. Earlier fixes remain:
+          single-source contracts visibility/error handling, clinic edit preservation, and patient DOB <code>tryParse</code>.
         </p>
       </div>
 
@@ -519,8 +520,9 @@
             <li>Patients, visits, today's visits dashboard with realtime updates, and QR lookup.</li>
             <li>Full visit workspace: SOAP notes, forms, drugs/labs/rads with presets, procedures, supplies, prescription composer + printing.</li>
             <li>Clinic management, schedules, inventory, catalogs and profile setup.</li>
-            <li>Bookkeeping ledger, receipts (PDF), discounts, supply movements; contract-aware create/update billing-leg engine in <code>_2</code>.</li>
-            <li>Patient contracts CRUD with single-source visibility/error handling/superadmin filter; contract picker in new visit.</li>
+            <li>Bookkeeping ledger, receipts (PDF), discounts, supply movements; contract-aware create/update billing-leg engine in <code>_2</code> with 12 passing regression tests.</li>
+            <li>Procedure add/remove with reversal bookkeeping; visit supplies with stock validation, awaited movements/inventory and corrected reversal accounting.</li>
+            <li>Patient contracts CRUD with single-source visibility/error handling/superadmin filter; contract picker in new visit; 2 active contracts now in tenant DB.</li>
             <li>Notifications center, FCM push, clinic calls, public patient portal (booking + patient view).</li>
           </ul>
         </div>
@@ -528,11 +530,11 @@
           <h4>What still needs work</h4>
           <ul class="tight">
             <li><strong>Security rules &amp; tenant auth</strong> on the data server.</li>
-            <li><strong>Contracts:</strong> doctor contracts API/UI, reclaimables, tests/reconciliation for the new update-ledger engine, legacy contract calculation helpers unused but still present.</li>
-            <li><strong>Bookkeeping:</strong> verify new <code>_2</code> update deltas with tests; procedure removal reversal is still broken; supply mutations remain unawaited.</li>
+            <li><strong>Contracts:</strong> doctor contracts API/UI, reclaimables, historical-ledger reconciliation, legacy contract calculation helpers unused but still present.</li>
+            <li><strong>Bookkeeping:</strong> multi-step writes remain non-transactional across collections (visit → visit_data → bookkeeping; supply movement → inventory → bookkeeping); make them server-side transactional and reconcile legacy rows.</li>
             <li><strong>Subscriptions &amp; payments:</strong> X-Pay checkout, plan selection, callback and feature gating are stubs/commented.</li>
             <li><strong>Broken flows:</strong> patient create/edit confirm silently no-ops when DOB isn't picked, doctor-role visit history, Excel download, portal booking contract id, subscription payment crash.</li>
-            <li><strong>Engineering:</strong> no tests/CI, no caching, dead/commented legacy extension, stale TODOs.</li>
+            <li><strong>Engineering:</strong> regression tests exist locally but <code>/test</code> is git-ignored; no CI, no caching, dead/commented legacy extension, stale TODOs.</li>
           </ul>
         </div>
       </div>
@@ -561,7 +563,7 @@
             <tr><td><strong>Localization</strong></td><td>Generated ARB localizations from <code>assets/lang/app_en.arb</code> &amp; <code>app_ar.arb</code> into <code>lib/core/localization/</code>; RTL + Arabic numerals</td></tr>
             <tr><td><strong>Config</strong></td><td>Compile-time <code>String.fromEnvironment</code> from <code>.env</code> via <code>--dart-define-from-file=.env</code>; <code>.env</code> is git-ignored</td></tr>
             <tr><td><strong>Version</strong></td><td><code>pubspec.yaml</code>: <code>1.0.0+1</code> · <code>.env</code>: <code>APP_VERSION=0.4.0</code> (mismatch)</td></tr>
-            <tr><td><strong>Quality gates</strong></td><td>No tests, no CI; <code>very_good_analysis</code> and <code>build_runner</code> are declared but effectively unused; lints use <code>flutter_lints</code></td></tr>
+            <tr><td><strong>Quality gates</strong></td><td>12 local regression tests in <code>test/core/logic/bookkeeping_transformer_ext_2_test.dart</code> pass on Chrome, but <code>/test</code> is git-ignored and untracked; no CI; <code>very_good_analysis</code> and <code>build_runner</code> are declared but effectively unused; lints use <code>flutter_lints</code></td></tr>
             <tr><td><strong>Docs</strong></td><td>README now documents overview, features, architecture, setup/run/build, env variables and status; no <code>.env.example</code> yet</td></tr>
           </tbody>
         </table>
@@ -655,11 +657,11 @@
           <thead><tr><th>Area</th><th>Findings</th></tr></thead>
           <tbody>
             <tr><td><strong>Security</strong></td><td>Public tenant collection rules; no auth on tenant server; client-side-only permission checks; S3 secrets in organization payload; portal resolves arbitrary <code>org_id</code> + <code>patient_id</code> directly.</td></tr>
-            <tr><td><strong>Data integrity</strong></td><td>Multi-step writes are not transactional (visit → visit_data → bookkeeping). <code>SupplyMovementApi</code> fires async inventory/bookkeeping mutations via <code>map((x) async …)</code> without <code>await</code>.</td></tr>
+            <tr><td><strong>Data integrity</strong></td><td>Multi-step writes are not transactionally grouped across collections (visit → visit_data → bookkeeping; supply movement → inventory → bookkeeping; forms field → form relation). Async supply mutations are now awaited, but a failure after the first write can still leave partial state until server-side transactions are added.</td></tr>
             <tr><td><strong>API consistency</strong></td><td>Mixed return contracts: <code>ApiResult&lt;T&gt;</code>, raw values, or exceptions; vague error codes; <code>dynamic</code> values in update paths.</td></tr>
             <tr><td><strong>State lifecycle</strong></td><td>Global providers created once with APIs bound to the first user's <code>doc_id</code>/org and not reset on logout; static provider fields persist; realtime subscriptions leak (<code>PxTodayPatientProgress</code> dispose commented; unsubscribe re-subscribes).</td></tr>
             <tr><td><strong>Scalability</strong></td><td>Many unpaginated <code>getFullList()</code> calls; client-side filtering; default PocketBase page size (30) truncates clinic lists; blobs held fully in memory.</td></tr>
-            <tr><td><strong>Maintainability</strong></td><td>~71.1k LOC across 464 files with deep paths and monoliths (<code>drugs_page.dart</code> 927 lines, <code>router.dart</code> 830, <code>portal_book_view.dart</code> 807, <code>patient_contract.dart</code> 780, <code>prescription_page.dart</code> 671). Hand-written models (no codegen despite <code>build_runner</code>); many dead/commented modules (legacy <code>bookkeeping_transformer_ext.dart</code> fully commented, superseded by <code>_2</code>); 216 TODO/FIXME markers.</td></tr>
+            <tr><td><strong>Maintainability</strong></td><td>~71.2k LOC across 464 files with deep paths and monoliths (<code>drugs_page.dart</code> 927 lines, <code>router.dart</code> 830, <code>portal_book_view.dart</code> 807, <code>patient_contract.dart</code> 780, <code>prescription_page.dart</code> 671). Hand-written models (no codegen despite <code>build_runner</code>); many dead/commented modules (legacy <code>bookkeeping_transformer_ext.dart</code> fully commented, superseded by <code>_2</code>); 211 TODO/FIXME markers.</td></tr>
             <tr><td><strong>Offline / cache</strong></td><td>No data cache/offline layer; only language/token in <code>SharedPreferences</code> and session-only prescription layout cache.</td></tr>
             <tr><td><strong>Configuration</strong></td><td>Requires compile-time env; no env example or run docs; version mismatch between <code>.env</code> and <code>pubspec.yaml</code>.</td></tr>
           </tbody>
@@ -672,7 +674,7 @@
       <div class="section-head">
         <span class="eyebrow">04 · Data Layer</span>
         <h2>Database Findings</h2>
-        <p>Queried via the <code>pocketbase-one-kz</code> MCP against tenant PocketBase <code>https://kz-pb.prkln.app</code> (authenticated admin, read-only) plus REST aggregation for totals.</p>
+        <p>Queried via the <code>pocketbase-one-kz</code> MCP against tenant PocketBase <code>https://kz-pb.prkln.app</code> (authenticated admin, read-only) plus REST aggregation for totals. Revalidated December 31, 2026 — counts moved since the prior snapshot (visits 80→82, bookkeeping 149→159, notifications 171→176, contracts 0→2).</p>
       </div>
 
       <div class="callout info">
@@ -712,8 +714,8 @@
           </thead>
           <tbody>
             <tr><td class="mono">patients</td><td class="num">6</td><td><span class="badge info">Clinical</span></td><td>name, phone, dob, email</td></tr>
-            <tr><td class="mono">visits</td><td class="num">80</td><td><span class="badge info">Clinical</span></td><td>doc/clinic/patient/referral/contract relations; text statuses; shift fields; 4 indexes</td></tr>
-            <tr><td class="mono">visit__data</td><td class="num">80</td><td><span class="badge info">Clinical</span></td><td>1:1 per visit; relation arrays for labs/rads/procedures/drugs/supplies/forms + JSON data + diagnosis</td></tr>
+            <tr><td class="mono">visits</td><td class="num">82</td><td><span class="badge info">Clinical</span></td><td>doc/clinic/patient/referral/contract relations; text statuses; shift fields; 4 indexes</td></tr>
+            <tr><td class="mono">visit__data</td><td class="num">82</td><td><span class="badge info">Clinical</span></td><td>1:1 per visit; relation arrays for labs/rads/procedures/drugs/supplies/forms + JSON data + diagnosis</td></tr>
             <tr><td class="mono">visit__formdata</td><td class="num">3</td><td><span class="badge info">Clinical</span></td><td>Filled visit forms</td></tr>
             <tr><td class="mono">patient__formdata</td><td class="num">4</td><td><span class="badge info">Clinical</span></td><td>Patient-level assigned/filled forms</td></tr>
             <tr><td class="mono">patient__progress__notes</td><td class="num">17</td><td><span class="badge info">Clinical</span></td><td>SOAP notes (subjective / objective / assessment / plan)</td></tr>
@@ -732,10 +734,10 @@
             <tr><td class="mono">presets</td><td class="num">4</td><td><span class="badge ok">Catalog</span></td><td>Drug / lab / rad presets (<code>type</code>, <code>preset</code> JSON)</td></tr>
             <tr><td class="mono">forms</td><td class="num">3</td><td><span class="badge ok">Catalog</span></td><td>Doctor form definitions</td></tr>
             <tr><td class="mono">forms__fields</td><td class="num">8</td><td><span class="badge ok">Catalog</span></td><td>Fields: textfield / checkbox / dropdown + values JSON</td></tr>
-            <tr><td class="mono">bookkeeping</td><td class="num">149</td><td><span class="badge warn">Finance</span></td><td>Financial ledger; visit/contract/procedure/supply refs; status/due date</td></tr>
-            <tr><td class="mono">contracts</td><td class="num">0</td><td><span class="badge warn">Finance</span></td><td>Patient contracts schema (booking_application / insurance_company / not_specified)</td></tr>
+            <tr><td class="mono">bookkeeping</td><td class="num">159</td><td><span class="badge warn">Finance</span></td><td>Financial ledger; visit/contract/procedure/supply refs; status/due date; 10 contract-linked rows now present</td></tr>
+            <tr><td class="mono">contracts</td><td class="num">2</td><td><span class="badge warn">Finance</span></td><td>Patient contracts: 1 booking_application ("Clinido") + 1 insurance_company ("Axa"), both active and owned by the urology doctor</td></tr>
             <tr><td class="mono">doctor__contracts</td><td class="num">0</td><td><span class="badge bad">Unused</span></td><td>Doctor contract schema (types 0–5, JSON data) — no app code references it</td></tr>
-            <tr><td class="mono">notifications</td><td class="num">171</td><td><span class="badge info">Comms</span></td><td>In-app notification records with <code>user_token</code>, <code>read_by</code> JSON</td></tr>
+            <tr><td class="mono">notifications</td><td class="num">176</td><td><span class="badge info">Comms</span></td><td>In-app notification records with <code>user_token</code>, <code>read_by</code> JSON</td></tr>
             <tr><td class="mono">reciept_info</td><td class="num">1</td><td><span class="badge ok">Operations</span></td><td>Receipt header/footer/address/phone presets</td></tr>
             <tr><td class="mono">blobs</td><td class="num">4</td><td><span class="badge ok">Operations</span></td><td>Per-doctor app logo and notification sound files</td></tr>
             <tr><td class="mono">clinical__forms</td><td class="num">1</td><td><span class="badge bad">Unused</span></td><td>Visual clinical form definition (layout JSON) — unused in code</td></tr>
@@ -750,45 +752,45 @@
       <h3>Data signals</h3>
       <div class="grid-2">
         <div class="card">
-          <h4>Visits (80 total, Jan–Dec 2026)</h4>
+          <h4>Visits (82 total, Jan–Dec 2026; latest 30 Dec)</h4>
           <div class="signal">
-            <div class="signal-head"><b>Attended vs Not Attended</b><span>55 / 25</span></div>
-            <div class="bar-track"><div class="bar-fill ok" style="width:68.75%"></div></div>
+            <div class="signal-head"><b>Attended vs Not Attended</b><span>56 / 26</span></div>
+            <div class="bar-track"><div class="bar-fill ok" style="width:68.3%"></div></div>
           </div>
           <div class="signal">
-            <div class="signal-head"><b>Visit types</b><span>Consultation 79 · Procedure 1 · Follow-up 0</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:98.75%"></div></div>
+            <div class="signal-head"><b>Visit types</b><span>Consultation 81 · Procedure 1 · Follow-up 0</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:98.8%"></div></div>
           </div>
           <div class="signal">
-            <div class="signal-head"><b>Progress states</b><span>In Waiting 30 · In Consultation 16 · Not Attended 28 · Done 6</span></div>
-            <div class="bar-track"><div class="bar-fill warn" style="width:37.5%"></div></div>
+            <div class="signal-head"><b>Progress states</b><span>In Waiting 32 · In Consultation 16 · Not Attended 28 · Done 6</span></div>
+            <div class="bar-track"><div class="bar-fill warn" style="width:39%"></div></div>
           </div>
           <div class="signal">
-            <div class="signal-head"><b>Visits using contracts</b><span>0 / 80</span></div>
-            <div class="bar-track"><div class="bar-fill soft" style="width:0%"></div></div>
+            <div class="signal-head"><b>Visits using contracts</b><span>2 / 82</span></div>
+            <div class="bar-track"><div class="bar-fill soft" style="width:2.4%"></div></div>
           </div>
-          <p class="small muted" style="margin-bottom:0">Referrals: 44 Walk In · 24 Online Booking · 1 other · 11 empty.</p>
+          <p class="small muted" style="margin-bottom:0">Referrals: 47 Walk In · 24 Online Booking · 11 empty.</p>
         </div>
 
         <div class="card">
           <h4>Financial &amp; clinical usage</h4>
           <div class="signal">
-            <div class="signal-head"><b>Bookkeeping entries with empty status</b><span>148 / 149</span></div>
-            <div class="bar-track"><div class="bar-fill warn" style="width:99.3%"></div></div>
+            <div class="signal-head"><b>Bookkeeping entries with empty status</b><span>148 / 159</span></div>
+            <div class="bar-track"><div class="bar-fill warn" style="width:93.1%"></div></div>
           </div>
           <div class="signal">
-            <div class="signal-head"><b>Visit data with drugs</b><span>9 / 80</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:11.25%"></div></div>
+            <div class="signal-head"><b>Visit data with drugs</b><span>9 / 82</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:11%"></div></div>
           </div>
           <div class="signal">
-            <div class="signal-head"><b>Visit data with labs / rads</b><span>7 / 80 each</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:8.75%"></div></div>
+            <div class="signal-head"><b>Visit data with labs / rads</b><span>7 / 82 each</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:8.5%"></div></div>
           </div>
           <div class="signal">
-            <div class="signal-head"><b>Notifications marked read (any user)</b><span>6 / 171</span></div>
-            <div class="bar-track"><div class="bar-fill bad" style="width:3.5%"></div></div>
+            <div class="signal-head"><b>Notifications marked read (any user)</b><span>6 / 176</span></div>
+            <div class="bar-track"><div class="bar-fill bad" style="width:3.4%"></div></div>
           </div>
-          <p class="small muted" style="margin-bottom:0">Ledger: 149 rows, net +28,700 EGP (30,300 in / −1,600 out); items dominated by <code>visit_create</code> (81) and <code>visit_no_update</code> (51); 147 auto-added; 0 contract-linked.</p>
+          <p class="small muted" style="margin-bottom:0">Ledger: 159 rows, net +29,000 EGP (31,600 in / −2,600 out); statuses: 6 collected, 3 to_be_paid, 2 to_be_collected, 148 empty; top items <code>visit_create</code> (85), <code>visit_no_update</code> (51), attendance/type updates (13); 157 auto-added; 10 contract-linked.</p>
         </div>
       </div>
 
@@ -810,7 +812,8 @@
             <li>One patient has an empty DOB (relevant to the patient-edit bug).</li>
             <li>Only 3 diagnoses, 3 visit forms, 4 procedure visits, 2 supply visits, 17 progress notes — advanced clinical modules are lightly exercised.</li>
             <li>All 13 <code>portal_bookings</code> rows are from March 2026; the collection is no longer written by current code.</li>
-            <li><code>contracts</code>, <code>doctor__contracts</code>, <code>log</code> are empty; <code>clinical__forms</code> has 1 test row.</li>
+            <li><code>contracts</code> now has 2 active contracts ("Clinido" booking application, "Axa" insurance) and 2 visits / 10 bookkeeping rows reference contracts; <code>doctor__contracts</code> and <code>log</code> remain empty; <code>clinical__forms</code> has 1 test row.</li>
+            <li>New bookkeeping rows include attendance/type update deltas and procedure/supply add/remove entries, consistent with the fixed bookkeeping logic.</li>
           </ul>
         </div>
       </div>
@@ -879,8 +882,8 @@
             <tr><td>Drawing / visual sheet</td><td><span class="badge ok">Implemented</span></td><td>Body front/back/side drawing board with image/color tools; saved as S3 patient document.</td></tr>
             <tr><td>Visit forms</td><td><span class="badge ok">Implemented</span></td><td>Attach form to visit, edit values, detach; FAB also launches drawing sheet.</td></tr>
             <tr><td>Drugs / labs / rads</td><td><span class="badge ok">Implemented</span></td><td>Selection, dose text controllers, presets CRUD + apply, desktop/mobile layouts, notifications.</td></tr>
-            <tr><td>Procedures</td><td><span class="badge warn">Partial</span></td><td>Add/remove with bookkeeping + FCM; <strong>removal bookkeeping entry never created</strong> (looks up procedure after removal).</td></tr>
-            <tr><td>Supplies in visit</td><td><span class="badge warn">Partial</span></td><td>Select, quantity control, stock validation, auto movement + bookkeeping; <strong>movement API async mutations not awaited</strong>; removal doesn't restore stock until edited?</td></tr>
+            <tr><td>Procedures</td><td><span class="badge ok">Implemented</span></td><td>Add/remove with bookkeeping + FCM; removal now reads pre-removal expanded data so the reversal entry is created reliably; adding resolves the procedure from the update response.</td></tr>
+            <tr><td>Supplies in visit</td><td><span class="badge ok">Implemented</span></td><td>Select, quantity control synced/clamped from server data, stock validation, awaited movement + inventory + bookkeeping, removal restores stock immediately, corrected reversal signs; remaining caveat: composite writes are not yet DB-transactional.</td></tr>
             <tr><td>Prescription composer</td><td><span class="badge ok">Implemented</span></td><td>Clinic letterhead image + draggable/resizable/scalable fields, regular/forms views, save composite image to S3, PDF printer preview. Minor TODOs (long paragraph fitting, hand tool).</td></tr>
             <tr><td>Patient documents</td><td><span class="badge ok">Implemented</span></td><td>Upload from camera/gallery, filter/group by type, view/download; listing doesn't auto-refresh after upload until reopened.</td></tr>
           </tbody>
@@ -911,14 +914,14 @@
           <thead><tr><th style="width:27%">Feature</th><th style="width:12%">Status</th><th>Details</th></tr></thead>
           <tbody>
             <tr><td>Bookkeeping views</td><td><span class="badge ok">Implemented</span></td><td>Date-range fetch, detailed table, folded per-visit table, "other operations", manual entry, printable/previewable summary/detail.</td></tr>
-            <tr><td>Automatic bookkeeping</td><td><span class="badge warn">Partial</span></td><td>Visit create/update, procedure add, supply add/remove, inventory movements, discounts. Visit updates now append contract-aware delta/reversal entries via <code>_2</code> (untested); procedure removal reversal is still broken; supply mutations are not awaited.</td></tr>
+            <tr><td>Automatic bookkeeping</td><td><span class="badge warn">Partial</span></td><td>Visit create/update, procedure add/remove, supply add/remove, inventory movements, discounts. Visit updates append contract-aware delta/reversal entries via <code>_2</code> (12 passing regression tests); procedure removal reversal and supply/inventory mutations are fixed (awaited, corrected signs, stock restore). Remaining: composite multi-collection writes are still non-transactional and historical rows need reconciliation.</td></tr>
             <tr><td>Patient contracts</td><td><span class="badge ok">Implemented</span></td><td>Models + create/edit/activate UI + superadmin doctor filter + contract picker. List visibility is now derived from a single API result in <code>PxPatientContracts.visibleContracts()</code> — fixes blank list, error state, role/constants race and refresh after add/update; superadmin filter persists. Non-superadmins see their own <code>doc_id</code> contracts (assistant scope still ID-based).</td></tr>
-            <tr><td>Contract-aware calculations</td><td><span class="badge warn">Implemented · untested</span></td><td>Canonical billing-leg builder in <code>core/logic/bookkeeping_transformer_ext_2.dart</code> shared by create and update: no contract / booking app / insurance splits, fixed &amp; percentage app fees, follow-up collection flag, proper due dates, procedure billed at clinic rate; updates emit append-only deltas and full reversals on contract change. Legacy methods in <code>patient_contract.dart</code> remain but are no longer called by the transformer.</td></tr>
+            <tr><td>Contract-aware calculations</td><td><span class="badge ok">Implemented · tested</span></td><td>Canonical billing-leg builder in <code>core/logic/bookkeeping_transformer_ext_2.dart</code> shared by create and update: no contract / booking app / insurance splits, fixed &amp; percentage app fees, follow-up collection flag, proper due dates, procedure billed at clinic rate; updates emit append-only deltas and full reversals on contract change. Covered by 12 passing regression tests (local test file; <code>/test</code> is ignored). Legacy methods in <code>patient_contract.dart</code> remain but are no longer called by the transformer.</td></tr>
             <tr><td>Doctor contracts</td><td><span class="badge bad">Missing</span></td><td>Only models (<code>doctor_contract.dart</code>, <code>doctor_contract_data.dart</code>); no API/provider/UI; table empty and unreferenced.</td></tr>
             <tr><td>Reclaimables / contract reports</td><td><span class="badge bad">Missing</span></td><td>Stub models with TODOs only; no monthly reports.</td></tr>
             <tr><td>Bookkeeping filters / analytics</td><td><span class="badge bad">Missing</span></td><td>Income/expense filter, graphs, referral split/filter, edit/void entries (API disallows update/delete) all absent.</td></tr>
             <tr><td>Receipts</td><td><span class="badge ok">Implemented</span></td><td>Receipt info CRUD (multiple), PDF receipt via <code>PdfPreview</code> (roll 80/57, A4/A5), QR, logo, receipt selection dialog.</td></tr>
-            <tr><td>Supply movements</td><td><span class="badge warn">Partial</span></td><td>Table view, date filter, print, manual movement incl. inter-clinic transfer (two records); async side effects not awaited; direction heuristic uses Arabic substring; initial-stock dialog TODO note.</td></tr>
+            <tr><td>Supply movements</td><td><span class="badge ok">Implemented</span></td><td>Table view, date filter, print, manual movement incl. inter-clinic transfer (two records). Side effects are awaited, optional visit expansion is parsed safely for manual movements, API errors propagate, and <code>IN_IN</code> direction recognizes both Arabic and English markers. Remaining: non-transactional multi-record writes; zero-value <code>IN_IN</code> bookkeeping rows could be cleaned up.</td></tr>
             <tr><td>Excel visits export</td><td><span class="badge bad">Broken</span></td><td>Workbook generation works but <code>VisitsPage</code> ignores returned bytes — no browser download; also checks wrong permission (<code>PrintReciept</code>).</td></tr>
             <tr><td>Subscription</td><td><span class="badge warn">Partial/read-only</span></td><td>Status card (active/grace/inactive) + expiry push; <strong>inactive state never resolves</strong> (inverted getter). Plan selection dialog commented out; X-Pay/DocSubPay/payment callback commented/uninitialized; features not gated by subscription.</td></tr>
           </tbody>
@@ -976,11 +979,6 @@
             </tr>
             <tr>
               <td><span class="badge bad">High</span></td>
-              <td>Procedure removal never writes reversal entry (looks up removed procedure after removal).</td>
-              <td class="mono">core/api/visit_data_api.dart:316-350</td>
-            </tr>
-            <tr>
-              <td><span class="badge bad">High</span></td>
               <td>Excel export produces no file: returned bytes ignored; wrong permission checked.</td>
               <td class="mono">pages/.../visits_page.dart:285-292 · excel_file_prep.dart</td>
             </tr>
@@ -996,8 +994,8 @@
             </tr>
             <tr>
               <td><span class="badge warn">Medium</span></td>
-              <td>Supply movement side effects not awaited (<code>map(... async)</code>); stock/bookkeeping may not complete and errors disappear.</td>
-              <td class="mono">core/api/supply_movement_api.dart:52-109</td>
+              <td>Composite bookkeeping/inventory writes remain non-transactional: visit/procedure/supply updates commit before bookkeeping or movement rows; a mid-flow failure can leave partial state (async awaits were fixed).</td>
+              <td class="mono">core/api/visit_data_api.dart · supply_movement_api.dart · visits_api.dart</td>
             </tr>
             <tr>
               <td><span class="badge warn">Medium</span></td>
@@ -1055,17 +1053,17 @@
         <div class="card">
           <h4>2 · Contracts completion</h4>
           <ul class="tight">
-            <li>Add unit tests/verification for the new contract-aware create/update engine in <code>bookkeeping_transformer_ext_2.dart</code>; reconcile historical ledger rows and decide behavior when clinic/contract terms change retroactively.</li>
-            <li>Doctor contracts API/UI; reclaimables/monthly reports; fee overrides for consultation/followup/procedure; assistant contract visibility rule.</li>
-            <li>Consolidate or remove legacy calculation helpers in <code>patient_contract.dart</code>/old commented extension.</li>
+            <li>Track the 12 local <code>_2</code> regression tests in the repo (unignore <code>/test</code> or move them) and expand coverage for legacy rows/retroactive fee changes.</li>
+            <li>Reconcile historical ledger rows (148 rows with empty status) and decide behavior when clinic/contract terms change retroactively.</li>
+            <li>Doctor contracts API/UI; reclaimables/monthly reports; fee overrides for consultation/followup/procedure; assistant contract visibility rule; remove legacy calculation helpers.</li>
           </ul>
         </div>
         <div class="card">
-          <h4>3 · Bookkeeping completion</h4>
+          <h4>3 · Bookkeeping &amp; transactional integrity</h4>
           <ul class="tight">
-            <li>Verify/test append-only update deltas (<code>_2</code>) end-to-end, including contract changes and reversals.</li>
-            <li>Fix procedure-removal reversal entry; await supply movement side effects.</li>
-            <li>Income/expense filters, charts, referral-based splitting, edit/void entries, reliable reports.</li>
+            <li>Replace client multi-step writes with server-side transactional endpoints (visit create/update, supply movement + inventory + bookkeeping, procedure/forms) — see the transaction audit.</li>
+            <li>Keep/extend tests for visit create/update, procedure add/remove, supply movements, inventory movements and discounts; run in CI.</li>
+            <li>Income/expense filters, charts, referral-based splitting, edit/void entries, reliable reports; clean zero-value legacy rows.</li>
           </ul>
         </div>
         <div class="card">
@@ -1104,13 +1102,13 @@
           <h4>8 · Communications &amp; inventory</h4>
           <ul class="tight">
             <li>Decide WhatsApp integration (currently dead); FCM foreground persistence if desired; SMS/FCM error handling.</li>
-            <li>Verify initial stock / movement flows; replace Arabic-substring direction heuristic with explicit direction.</li>
+            <li>Make supply movement + inventory + bookkeeping atomic server-side; verify initial stock and inter-clinic transfers; replace reason-substring direction checks with an explicit direction field and clean zero-value <code>IN_IN</code> bookkeeping rows.</li>
           </ul>
         </div>
         <div class="card">
           <h4>9 · Engineering foundations</h4>
           <ul class="tight">
-            <li>Unit tests for <code>_2</code> billing legs/updates and transformers, widget/integration tests, CI.</li>
+            <li>Track the 12 passing <code>_2</code> tests in git (unignore <code>/test</code>), expand transformer/widget/integration coverage, add CI.</li>
             <li>API caching/offline; consistent typed errors; transaction/batch backend endpoints.</li>
             <li>Refactor monoliths; paginate all lists; add <code>.env.example</code>; align app versions; remove dead/commented code &amp; unused collections.</li>
           </ul>
@@ -1138,11 +1136,11 @@
         <div class="card">
           <h4>Repository hygiene</h4>
           <ul class="tight small">
-            <li><strong>Tests:</strong> none (<code>*_test.dart</code> absent); no CI workflow.</li>
-            <li><strong>TODOs:</strong> 216 TODO/FIXME markers (many stale comments for completed work).</li>
+            <li><strong>Tests:</strong> 12 regression tests in <code>test/core/logic/bookkeeping_transformer_ext_2_test.dart</code> pass via <code>fvm flutter test --platform chrome …</code>; <code>/test</code> is git-ignored so they are untracked; no CI workflow.</li>
+            <li><strong>TODOs:</strong> 211 TODO/FIXME markers (many stale comments for completed work).</li>
             <li><strong>Config:</strong> <code>.env</code> git-ignored (good); no example file; README now documents overview, architecture, setup, env vars and status.</li>
             <li><strong>Dev deps:</strong> <code>very_good_analysis</code> and <code>build_runner</code> present but unused.</li>
-            <li><strong>Recent git focus:</strong> contract-aware bookkeeping engine (<code>_2</code>), contracts list/visibility fix, clinic &amp; patient edit fixes, presets, progress notes/SOAP, prescription layout.</li>
+            <li><strong>Recent git focus:</strong> contract-aware bookkeeping (<code>_2</code>) + tests, procedure removal reversal, supply movement awaiting/stock restore/accounting signs, contracts list/visibility, clinic &amp; patient edit fixes.</li>
           </ul>
         </div>
       </div>
@@ -1164,7 +1162,7 @@
           </tbody>
         </table>
       </div>
-      <p class="table-caption">Total: 71,143 lines across 464 Dart files (~63.3k excluding generated localization files). Note: <code>bookkeeping_transformer_ext_2.dart</code> (477 lines) is below the top-9 cutoff but central to contract bookkeeping.</p>
+      <p class="table-caption">Total: 71,208 lines across 464 Dart files (~63.4k excluding generated localization files). Note: <code>bookkeeping_transformer_ext_2.dart</code> (477 lines) is below the top-9 cutoff but central to contract bookkeeping; 12 regression tests live under the git-ignored <code>/test</code> directory.</p>
     </section>
 
     <!-- 09 ROADMAP -->
@@ -1191,10 +1189,10 @@
           <span class="phase-tag" style="color:#b45309">P1 · Correctness &amp; core WIP</span>
           <h4>Fix blockers, finish contracts/billing</h4>
           <ul class="checklist">
-            <li>Fix doctor visits filter, patient create/edit DOB confirm no-op, portal contract id, Excel download, subscription inactive logic, procedure-removal reversal.</li>
-            <li>Add tests and verification for the new contract-aware bookkeeping engine (<code>_2</code>), reconcile historical ledger rows, make writes transaction-safe and await supply mutations.</li>
+            <li>Fix doctor visits filter, patient create/edit DOB confirm no-op, portal contract id, Excel download, subscription inactive logic.</li>
+            <li>Make composite visit/procedure/supply/inventory writes server-side transactional; reconcile historical ledger rows; keep/extend the 12 passing <code>_2</code> regression tests.</li>
             <li>Finish doctor contracts + reclaimables, bookkeeping reporting, subscription checkout &amp; feature gating.</li>
-            <li>Per-shift entry numbering; portal booking end-to-end test.</li>
+            <li>Per-shift entry numbering; portal booking end-to-end test; track <code>/test</code> tests in git.</li>
           </ul>
         </div>
 
@@ -1202,7 +1200,7 @@
           <span class="phase-tag" style="color:#1d4ed8">P2 · Engineering foundations</span>
           <h4>Make it maintainable and testable</h4>
           <ul class="checklist">
-            <li>Unit tests for financial transformers/models; widget/integration tests for critical flows; CI + stricter lints.</li>
+            <li>Expand the 12 local regression tests into tracked unit/widget/integration coverage; unignore <code>/test</code>; CI + stricter lints.</li>
             <li>Typed API result consistency; pagination for all list APIs; caching/offline strategy.</li>
             <li>Refactor monoliths (drugs page, router, portal booking, contract model); remove commented legacy extension/dead code &amp; unused collections.</li>
             <li>Add <code>.env.example</code>, build/run docs, version automation, and align app version labels.</li>
@@ -1219,16 +1217,17 @@
       </div>
       <div class="card">
         <ul class="tight">
-          <li><strong>Code review:</strong> read-only inspection of the Flutter project in <code>one/</code> (464 Dart files), routing, providers, API wrappers, transformers, models, pages/widgets, ARB localizations and git history; refreshed after recent fixes to contracts visibility, clinic/patient edit dialogs and the contract-aware bookkeeping engine.</li>
+          <li><strong>Code review:</strong> read-only inspection of the Flutter project in <code>one/</code> (464 Dart files), routing, providers, API wrappers, transformers, models, pages/widgets, ARB localizations and git history; refreshed after the procedure-removal and supply movement bookkeeping/stock fixes and the new <code>_2</code> regression tests.</li>
           <li><strong>Static analysis:</strong> <code>fvm flutter analyze --no-pub</code>; result: 1 informational finding (<code>avoid_print</code>), 0 errors, 0 warnings.</li>
-          <li><strong>Database:</strong> authenticated admin access through the <code>pocketbase-one-kz</code> MCP server targeting <code>https://kz-pb.prkln.app</code>; collection schemas, rules and record counts retrieved; aggregate statistics computed from read-only REST record queries on December 30, 2026.</li>
+          <li><strong>Tests:</strong> <code>fvm flutter test --platform chrome test/core/logic/bookkeeping_transformer_ext_2_test.dart</code> → 12/12 passed (local file; <code>/test</code> is git-ignored).</li>
+          <li><strong>Database:</strong> authenticated admin access through the <code>pocketbase-one-kz</code> MCP server targeting <code>https://kz-pb.prkln.app</code>; collection schemas, rules and record counts retrieved; aggregate statistics recomputed from read-only REST queries on December 31, 2026 (visits 82, bookkeeping 159, notifications 176, contracts 2).</li>
           <li><strong>Scope caveat:</strong> the central PocketBase instance (<code>one-pb.prkln.app</code>, configured via <code>PB_URL</code>) was not reachable with the available credentials and is documented from code references only (auth, organizations, constants, plans, subscriptions, doctors, specialities, home forms). Its schema and rules should be audited separately.</li>
-          <li><strong>Documentation deliverable:</strong> this HTML report is the updated documentation artifact for the reanalysis; source code changes were made separately by the recent fixes and are not part of the analysis itself.</li>
+          <li><strong>Documentation deliverable:</strong> this HTML report is the updated documentation artifact for the reanalysis; source code fixes were made separately and are not part of the analysis itself.</li>
         </ul>
       </div>
 
       <footer class="footer">
-        <span>ProKliniK-One · Project Analysis Report · December 30, 2026</span>
+        <span>ProKliniK-One · Project Analysis Report · Updated December 31, 2026</span>
         <span>Generated from repository + <code>pocketbase-one-kz</code> tenant data snapshot</span>
       </footer>
     </section>

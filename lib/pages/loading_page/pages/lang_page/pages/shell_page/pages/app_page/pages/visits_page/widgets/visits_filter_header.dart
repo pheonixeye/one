@@ -90,8 +90,11 @@ class _VisitsFilterHeaderState extends State<VisitsFilterHeader> {
                   SizedBox(width: 10),
                   Builder(
                     builder: (context) {
-                      while (v.concisedVisits == null) {
+                      while (v.result == null) {
                         return CupertinoActivityIndicator();
+                      }
+                      if (v.result is ApiErrorResult) {
+                        return const SizedBox();
                       }
                       final _length = v.filteredConcisedVisits.length;
                       return Text('($_length)'.toArabicNumber(context));

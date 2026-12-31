@@ -643,6 +643,7 @@
     "allContracts" : "All Contracts",
     "selectContractType" : "Select Contract Type",
     "contractInformation" : "Contract Information",
+    "contract" : "Contract",
     "shift" : "Shift",
     "savePrescriptionConfigurationForDevice" : "Save Prescription Configuration For Device",
     "toggleRegularView" : "Toggle Regular View",

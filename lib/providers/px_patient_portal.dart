@@ -12,6 +12,7 @@ import 'package:one/models/app_constants/account_type.dart';
 import 'package:one/models/clinic/clinic.dart';
 import 'package:one/models/clinic/clinic_schedule.dart';
 import 'package:one/models/clinic/schedule_shift.dart';
+import 'package:one/models/contracts/patient_contract.dart';
 import 'package:one/models/doctor_items/pi_referral.dart';
 import 'package:one/models/notifications/in_app_action.dart';
 import 'package:one/models/organization.dart';
@@ -40,6 +41,7 @@ class PxPatientPortal extends ChangeNotifier {
           await _fetchPatient();
         case PortalView.book_view:
           await _fetchOneDoctorClinics();
+          await _fetchContracts();
         case _:
           return;
       }
@@ -92,6 +94,28 @@ class PxPatientPortal extends ChangeNotifier {
         ? await api.fetchClinics()
         : await api.fetchDoctorClinics();
     notifyListeners();
+  }
+
+  ApiResult<List<PatientContract>>? _contracts;
+  ApiResult<List<PatientContract>>? get contracts => _contracts;
+
+  Future<void> _fetchContracts() async {
+    _contracts = await api.fetchContracts();
+    notifyListeners();
+  }
+
+  Future<void> retryFetchContracts() async => await _fetchContracts();
+
+  /// Active contracts that belong to the selected clinic's doctors.
+  List<PatientContract> get contractsForSelectedClinic {
+    final clinic = _selectedClinic;
+    final result = _contracts;
+    if (clinic == null || result is! ApiDataResult<List<PatientContract>>) {
+      return const <PatientContract>[];
+    }
+    return result.data
+        .where((e) => e.is_active && clinic.doc_id.contains(e.doc_id))
+        .toList(growable: false);
   }
 
   ApiResult<Patient>? _patient;
@@ -166,8 +190,17 @@ class PxPatientPortal extends ChangeNotifier {
   Clinic? _selectedClinic;
   Clinic? get selectedClinic => _selectedClinic;
 
+  PatientContract _contract = PatientContract.notSpecified('');
+  PatientContract get contract => _contract;
+
+  void selectContract(PatientContract? value) {
+    _contract = value ?? PatientContract.notSpecified('');
+    notifyListeners();
+  }
+
   void selectClinic(Clinic? value) {
     _selectedClinic = value;
+    _contract = PatientContract.notSpecified('');
     notifyListeners();
     setClinicAvailabeDates();
     selectClinicSchedule(null);
@@ -203,22 +236,18 @@ class PxPatientPortal extends ChangeNotifier {
 
   int get todayIntday => _now.weekday;
 
-  late final List<DateTime> _daysOfThisYear = List.generate(
+  // Rolling window of bookable days starting tomorrow, so dates remain
+  // available across month/year boundaries (e.g. late December).
+  late final List<DateTime> _upcomingDays = List.generate(
     365,
-    (i) {
-      return DateTime(_now.year, 1, i + 1);
-    },
+    (i) => DateTime(_now.year, _now.month, _now.day + i + 1),
   );
-
-  late final List<DateTime> _daysOfThisYearStartingToday = _daysOfThisYear
-      .where((e) => e.isAfter(_now))
-      .toList();
 
   List<DateTime?>? _clinicAvailableDates;
   List<DateTime?>? get clinicAvailableDates => _clinicAvailableDates;
 
   void setClinicAvailabeDates() {
-    _clinicAvailableDates = _daysOfThisYearStartingToday.map((e) {
+    _clinicAvailableDates = _upcomingDays.map((e) {
       final _clinicAvailableWeekdays = _selectedClinic?.clinic_schedule.map(
         (c) => c.intday,
       );
@@ -266,24 +295,18 @@ class PxPatientPortal extends ChangeNotifier {
       final _data =
           (_oneMonthOneClinicVisits as ApiDataResult<List<VisitExpanded>>).data;
 
-      final _filteredVisits = _data
+      // Entry numbers are scoped to the clinic and day, not to the shift.
+      // Keep them in step with the staff Add Visit dialog, which uses
+      // the number of existing clinic visits for that day + 1.
+      final _dayClinicVisits = _data
           .where(
             (v) =>
                 v.clinic_id == _selectedClinic?.id &&
-                v.visit_date.isTheSameDate(_selectedVisitDate) &&
-                v.isInSameShift(_selectedSchedule!, _selectedShift!),
+                v.visit_date.isTheSameDate(_selectedVisitDate),
           )
           .toList();
 
-      _filteredVisits.sort(
-        (a, b) => a.patient_entry_number > b.patient_entry_number ? 1 : 0,
-      );
-      // print('last entry number : ${_filteredVisits.last.patient_entry_number}');
-      _patientEntryNumber =
-          value ??
-          (_filteredVisits.isEmpty
-              ? 1
-              : (_filteredVisits.last.patient_entry_number as int) + 1);
+      _patientEntryNumber = value ?? _dayClinicVisits.length + 1;
       notifyListeners();
     }
   }
@@ -312,8 +335,7 @@ class PxPatientPortal extends ChangeNotifier {
       clinic_id: '${_selectedClinic?.id}',
       patient_id: '${_patientData?.id}',
       referral_id: _refData.id,
-      //TODO: fix later
-      contract_id: '//TODO:',
+      contract_id: _contract.id,
       patient_entry_number: _patientEntryNumber ?? 0,
       intday: _selectedSchedule?.intday ?? 0,
       s_m: _selectedShift?.start_min ?? 0,

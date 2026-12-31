@@ -3686,6 +3686,12 @@ abstract class AppLocalizations {
   /// **'Contract Information'**
   String get contractInformation;
 
+  /// No description provided for @contract.
+  ///
+  /// In en, this message translates to:
+  /// **'Contract'**
+  String get contract;
+
   /// No description provided for @shift.
   ///
   /// In en, this message translates to:

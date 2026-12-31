@@ -12,6 +12,7 @@ import 'package:one/functions/download_image.dart';
 import 'package:one/functions/shell_function.dart';
 import 'package:one/models/clinic/clinic.dart';
 import 'package:one/models/clinic/schedule_shift.dart';
+import 'package:one/models/contracts/patient_contract.dart';
 import 'package:one/models/patient.dart';
 import 'package:one/models/weekdays.dart';
 import 'package:one/pages/loading_page/pages/lang_page/pages/shell_page/pages/app_page/pages/today_visits_page/widgets/scan_patient_qr_dialog.dart';
@@ -532,45 +533,50 @@ class _PortalBookViewState extends State<PortalBookView> {
                                           textAlign: TextAlign.center,
                                         ),
                                       ),
-                                    if (p.bookingDataIsComplete)
-                                      ElevatedButton.icon(
-                                        onPressed: () async {
-                                          await shellFunction(
-                                            context,
-                                            toExecute: () async {
-                                              await p.formulateVisit();
-                                            },
-                                            duration: const Duration(
-                                              milliseconds: 260,
-                                            ),
-                                          );
-                                          if (p.formulatedVisit != null) {
-                                            if (context.mounted) {
-                                              await shellFunction(
-                                                context,
-                                                toExecute: () async {
-                                                  await p.bookNewVisit(
-                                                    p.formulatedVisit!,
-                                                    l.isEnglish,
-                                                  );
-                                                },
-                                                duration: const Duration(
-                                                  milliseconds: 260,
-                                                ),
-                                              );
-                                              setState(() {
-                                                _step = 3;
-                                              });
-                                            }
-                                          }
-                                        },
-                                        label: Text(context.loc.confirm),
-                                        icon: const Icon(Icons.check),
-                                      ),
                                   ],
                                 ),
                               ),
                             ),
+                            if (p.selectedShift != null)
+                              const _PortalContractPicker(),
+                            if (p.bookingDataIsComplete)
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: ElevatedButton.icon(
+                                  onPressed: () async {
+                                    await shellFunction(
+                                      context,
+                                      toExecute: () async {
+                                        await p.formulateVisit();
+                                      },
+                                      duration: const Duration(
+                                        milliseconds: 260,
+                                      ),
+                                    );
+                                    if (p.formulatedVisit != null) {
+                                      if (context.mounted) {
+                                        await shellFunction(
+                                          context,
+                                          toExecute: () async {
+                                            await p.bookNewVisit(
+                                              p.formulatedVisit!,
+                                              l.isEnglish,
+                                            );
+                                          },
+                                          duration: const Duration(
+                                            milliseconds: 260,
+                                          ),
+                                        );
+                                        setState(() {
+                                          _step = 3;
+                                        });
+                                      }
+                                    }
+                                  },
+                                  label: Text(context.loc.confirm),
+                                  icon: const Icon(Icons.check),
+                                ),
+                              ),
                           ],
                         ],
                       ),
@@ -759,6 +765,34 @@ class _PortalBookViewState extends State<PortalBookView> {
                                               ],
                                             ),
                                           ),
+                                          ListTile(
+                                            titleAlignment:
+                                                ListTileTitleAlignment.top,
+                                            leading: const SmBtn(),
+                                            title: Text.rich(
+                                              TextSpan(
+                                                text:
+                                                    '${context.loc.contract} : ',
+                                              ),
+                                            ),
+                                            subtitle: Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    l.isEnglish
+                                                        ? p
+                                                              .bookedVisitData
+                                                              .contract
+                                                              .name_en
+                                                        : p
+                                                              .bookedVisitData
+                                                              .contract
+                                                              .name_ar,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     ),
@@ -802,6 +836,88 @@ class _PortalBookViewState extends State<PortalBookView> {
           ],
         );
       },
+    );
+  }
+}
+
+class _PortalContractPicker extends StatelessWidget {
+  const _PortalContractPicker();
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer2<PxPatientPortal, PxLocale>(
+      builder: (context, p, l, _) {
+        final noContract = PatientContract.notSpecified('');
+        final contracts = p.contractsForSelectedClinic;
+        return ListTile(
+          title: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(context.loc.pickPatientContract),
+          ),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (p.contracts == null)
+                const Padding(
+                  padding: EdgeInsets.all(8.0),
+                  child: LinearProgressIndicator(),
+                )
+              else if (p.contracts is ApiErrorResult)
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(context.loc.error)),
+                      TextButton.icon(
+                        onPressed: p.retryFetchContracts,
+                        icon: const Icon(Icons.refresh),
+                        label: Text(context.loc.retry),
+                      ),
+                    ],
+                  ),
+                ),
+              RadioGroup<PatientContract>(
+                groupValue: p.contract,
+                onChanged: (value) {
+                  if (value != null) {
+                    p.selectContract(value);
+                  }
+                },
+                child: Column(
+                  spacing: 0,
+                  children: [
+                    _portalContractRadioTile(l, p, noContract),
+                    ...contracts.map(
+                      (e) => _portalContractRadioTile(l, p, e),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _portalContractRadioTile(
+    PxLocale l,
+    PxPatientPortal p,
+    PatientContract contract,
+  ) {
+    return RadioListTile<PatientContract>(
+      value: contract,
+      selected: contract == p.contract,
+      selectedTileColor: Colors.amber.shade400,
+      titleAlignment: ListTileTitleAlignment.top,
+      title: Text(l.isEnglish ? contract.name_en : contract.name_ar),
+      subtitle: contract.contract_type == ContractType.not_specified
+          ? null
+          : Text(
+              l.isEnglish
+                  ? contract.contract_type.name_en
+                  : contract.contract_type.name_ar,
+            ),
     );
   }
 }

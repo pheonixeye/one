@@ -642,6 +642,7 @@
     "allContracts" : "كل العقود",
     "selectContractType" : "اختر نوع العقد",
     "contractInformation" : "تفاصيل العقد",
+    "contract" : "العقد",
     "shift" : "الفترة",
     "savePrescriptionConfigurationForDevice" : "حفظ ترتيب الروشتة للجهاز",
     "toggleRegularView" : "الروشتة",
