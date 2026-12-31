@@ -39,7 +39,10 @@ class PxSupplyMovements extends ChangeNotifier {
   }
 
   Future<void> addSupplyMovements(List<SupplyMovementDto?> dtos) async {
-    await api.addSupplyMovements(dtos);
+    final result = await api.addSupplyMovements(dtos);
+    if (result is ApiErrorResult) {
+      throw Exception((result as ApiErrorResult).originalErrorMessage);
+    }
     await _fetchSupplyMovements();
   }
 }

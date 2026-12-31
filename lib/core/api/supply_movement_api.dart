@@ -49,16 +49,21 @@ class SupplyMovementApi {
           .map((e) => SupplyMovement.fromRecordModel(e))
           .toList();
 
-      _movements.map((x) async {
+      for (final x in _movements) {
         //@SUPPLY_MOVEMENT: mutate clinic_supplies with the movement
         final _clinicInventoryApi = ClinicInventoryApi(clinic_id: x.clinic.id);
         //@SUPPLY_MOVEMENT: get the supplies of the clinic
         final _invItemsRequest = await _clinicInventoryApi
             .fetchClinicInventoryItems();
 
+        if (_invItemsRequest is! ApiDataResult<List<ClinicInventoryItem>>) {
+          throw Exception(
+            'Failed to fetch clinic inventory for clinic ${x.clinic.id}',
+          );
+        }
+
         //@SUPPLY_MOVEMENT: parse into list of clinicInventoryItems
-        final _items =
-            (_invItemsRequest as ApiDataResult<List<ClinicInventoryItem>>).data;
+        final _items = _invItemsRequest.data;
 
         //@SUPPLY_MOVEMENT: find the item that needs mutation
         ClinicInventoryItem? _item = _items.firstWhereOrNull(
@@ -67,14 +72,21 @@ class SupplyMovementApi {
 
         //@SUPPLY_MOVEMENT: if the item is not found
         if (_item == null) {
-          final _unfoundItem = ClinicInventoryItem(
-            id: '',
-            clinic_id: x.clinic.id,
-            supply_item: x.supply_item,
-            available_quantity: x.movement_quantity,
+          // Start from zero quantity and let the transformer apply the
+          // movement direction/sign to the new inventory row.
+          final _newItem = SupplyMovementTransformer(
+            added_by: added_by,
+          ).toClinicInventoryItem(
+            x,
+            ClinicInventoryItem(
+              id: '',
+              clinic_id: x.clinic.id,
+              supply_item: x.supply_item,
+              available_quantity: 0,
+            ),
           );
           //@SUPPLY_MOVEMENT: create a new entry in the clinic__supplies collection with the movement amount
-          await _clinicInventoryApi.addNewInventoryItems([_unfoundItem]);
+          await _clinicInventoryApi.addNewInventoryItems([_newItem]);
         } else {
           //@SUPPLY_MOVEMENT: transform the item based on the movement
           final _transformedItem = SupplyMovementTransformer(
@@ -106,7 +118,7 @@ class SupplyMovementApi {
             await BookkeepingApi().addBookkeepingItem(_bk);
           }
         }
-      }).toList();
+      }
 
       return ApiDataResult<List<SupplyMovement>>(data: _movements);
     } on ClientException catch (e) {

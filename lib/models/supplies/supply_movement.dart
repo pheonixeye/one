@@ -131,6 +131,16 @@ class SupplyMovement extends Equatable {
   }
 
   factory SupplyMovement.fromRecordModel(RecordModel e) {
+    Visit? visit;
+    try {
+      final visitRecord = e.get<RecordModel?>('expand.related_visit_id');
+      if (visitRecord != null) {
+        visit = Visit.fromJson(visitRecord.toJson());
+      }
+    } catch (_) {
+      visit = null;
+    }
+
     return SupplyMovement(
       id: e.id,
       clinic: Clinic.fromJson(e.get<RecordModel>('expand.clinic_id').toJson()),
@@ -147,9 +157,7 @@ class SupplyMovement extends Equatable {
       updated_by: e.get<String?>('updated_by'),
       number_of_updates: e.getIntValue('number_of_updates'),
       created: DateTime.parse(e.getStringValue('created')),
-      visit: Visit.fromJson(
-        e.get<RecordModel>('expand.related_visit_id').toJson(),
-      ),
+      visit: visit,
     );
   }
 }

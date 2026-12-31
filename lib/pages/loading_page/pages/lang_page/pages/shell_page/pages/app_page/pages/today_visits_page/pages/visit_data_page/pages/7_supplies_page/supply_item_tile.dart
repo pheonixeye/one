@@ -23,8 +23,15 @@ class SupplyItemTile extends StatefulWidget {
 }
 
 class _SupplyItemTileState extends State<SupplyItemTile> {
-  num quantity = 0;
-  num delta_quantity = 0;
+  num? _editedQuantity;
+
+  @override
+  void didUpdateWidget(covariant SupplyItemTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.item.id != widget.item.id) {
+      _editedQuantity = null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +44,7 @@ class _SupplyItemTileState extends State<SupplyItemTile> {
 
         final _item_visit_quantity =
             _visit_data.supplies_data?[widget.item.id] as num? ?? 0;
+        final _displayQuantity = _editedQuantity ?? _item_visit_quantity;
 
         final _item_clinic_quantity =
             (i.result as ApiDataResult<List<ClinicInventoryItem>>).data
@@ -93,11 +101,21 @@ class _SupplyItemTileState extends State<SupplyItemTile> {
                           await v.removeSupplyItemFromVisitData(
                             widget.item.id,
                           );
+                          if (mounted) {
+                            setState(() {
+                              _editedQuantity = null;
+                            });
+                          }
                         } else if (_visit_data.supplies.contains(widget.item) ==
                             false) {
                           await v.addSupplyItemToVisitData(
                             widget.item.id,
                           );
+                          if (mounted) {
+                            setState(() {
+                              _editedQuantity = null;
+                            });
+                          }
                         }
                       },
                     );
@@ -116,21 +134,24 @@ class _SupplyItemTileState extends State<SupplyItemTile> {
                       children: [
                         SmBtn(
                           onPressed: () {
+                            final _next =
+                                _displayQuantity -
+                                widget.item.transfer_quantity;
                             setState(() {
-                              quantity =
-                                  quantity - widget.item.transfer_quantity;
+                              _editedQuantity = _next < 0 ? 0 : _next;
                             });
                           },
                           child: const Icon(Icons.remove),
                         ),
                         Text(
-                          '($_item_visit_quantity) ==>> ($quantity) ${l.isEnglish ? widget.item.unit_en : widget.item.unit_ar}',
+                          '($_item_visit_quantity) ==>> ($_displayQuantity) ${l.isEnglish ? widget.item.unit_en : widget.item.unit_ar}',
                         ),
                         SmBtn(
                           onPressed: () {
                             setState(() {
-                              quantity =
-                                  quantity + widget.item.transfer_quantity;
+                              _editedQuantity =
+                                  _displayQuantity +
+                                  widget.item.transfer_quantity;
                             });
                           },
                           child: const Icon(Icons.add),
@@ -138,26 +159,33 @@ class _SupplyItemTileState extends State<SupplyItemTile> {
                         Spacer(),
                         ElevatedButton.icon(
                           onPressed: () async {
-                            delta_quantity = quantity - _item_visit_quantity;
-                            if (delta_quantity == 0) {
+                            final _newQuantity = _displayQuantity;
+                            final _deltaQuantity =
+                                _newQuantity - _item_visit_quantity;
+                            if (_deltaQuantity == 0) {
                               return;
                             }
-                            if (_item_clinic_quantity < delta_quantity) {
+                            if (_deltaQuantity > 0 &&
+                                _item_clinic_quantity < _deltaQuantity) {
                               showIsnackbar(context.loc.noAvailableQuantity);
                               return;
                             }
                             await shellFunction(
                               context,
                               toExecute: () async {
-                                //todo:
                                 await v.updateSupplyItemQuantity(
                                   widget.item,
-                                  quantity,
-                                  delta_quantity, // +/-
+                                  _newQuantity,
+                                  _deltaQuantity,
                                 );
                                 await i.retry();
                               },
                             );
+                            if (mounted) {
+                              setState(() {
+                                _editedQuantity = null;
+                              });
+                            }
                           },
                           label: Text(context.loc.save),
                           icon: const Icon(Icons.save),

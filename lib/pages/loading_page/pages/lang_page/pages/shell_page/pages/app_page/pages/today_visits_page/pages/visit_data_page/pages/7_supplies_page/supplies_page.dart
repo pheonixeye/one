@@ -111,6 +111,7 @@ class VisitSuppliesPage extends StatelessWidget {
                           return Card.outlined(
                             elevation: 6,
                             child: SupplyItemTile(
+                              key: ValueKey(_supply_item.id),
                               item: _supply_item,
                               index: index,
                             ),

@@ -317,6 +317,20 @@ class VisitDataApi {
     required String visit_data_id,
     required String proc_id,
   }) async {
+    // Read the visit data before removing the procedure so we still have the
+    // procedure details needed to build the reversal bookkeeping entry.
+    final _current_request = await PocketbaseHelper().pbData
+        .collection(collection)
+        .getOne(visit_data_id, expand: _expand);
+    final _current_visit_data = VisitData.fromRecordModel(_current_request);
+    final _removed_procedure = _current_visit_data.procedures.firstWhereOrNull(
+      (x) => x.id == proc_id,
+    );
+
+    if (_removed_procedure == null) {
+      return;
+    }
+
     final _data_update_request = await PocketbaseHelper().pbData
         .collection(collection)
         .update(
@@ -328,25 +342,16 @@ class VisitDataApi {
     final _visit_data = VisitData.fromRecordModel(_data_update_request);
 
     final _bk_transformer = BookkeepingTransformer(
-      item_id: _visit_data.id,
+      item_id: visit_data_id,
       collection_id: collection,
       added_by: added_by,
     );
-    //todo: get added item
-    final _removed_procedure = _visit_data.procedures.firstWhereOrNull(
-      (x) => x.id == proc_id,
+    final _item = _bk_transformer.fromVisitDataRemoveProcedure(
+      _visit_data,
+      _removed_procedure,
     );
 
-    //todo: initialize bk_item
-    if (_removed_procedure != null) {
-      final _item = _bk_transformer.fromVisitDataRemoveProcedure(
-        _visit_data,
-        _removed_procedure,
-      );
-
-      //todo: send bookkeeping request
-      await BookkeepingApi().addBookkeepingItem(_item);
-    }
+    await BookkeepingApi().addBookkeepingItem(_item);
   }
 
   Future<void> addSupplyItemToVisitData({
@@ -402,7 +407,14 @@ class VisitDataApi {
           quantity_change,
         );
 
-    await _supplyMovementApi.addSupplyMovements([_movement]);
+    final _movementResult = await _supplyMovementApi.addSupplyMovements([
+      _movement,
+    ]);
+    if (_movementResult is ApiErrorResult) {
+      throw Exception(
+        (_movementResult as ApiErrorResult).originalErrorMessage,
+      );
+    }
   }
 
   Future<void> updateVisitDiagnosis(

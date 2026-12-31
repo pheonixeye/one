@@ -25,9 +25,10 @@ class SupplyMovementTransformer {
       _newAvailableQuantity =
           inventoryItem.available_quantity + supplyMovement.movement_quantity;
     } else {
-      //SupplyMovementType.IN_IN
-      //todo: when to add && when to subtract
-      if (supplyMovement.reason.contains('من')) {
+      //SupplyMovementType.IN_IN: source clinic reason ends with "من"/"From",
+      //destination clinic reason ends with "الى"/"To".
+      final _reason = supplyMovement.reason.toLowerCase();
+      if (_reason.contains('من') || _reason.contains('from')) {
         _newAvailableQuantity =
             inventoryItem.available_quantity - supplyMovement.movement_quantity;
       } else {

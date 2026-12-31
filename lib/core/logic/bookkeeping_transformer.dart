@@ -329,7 +329,7 @@ class BookkeepingTransformer {
   ) {
     final BookkeepingName _item_name = BookkeepingName.visit_supplies_add;
 
-    final String _type = 'out';
+    final String _type = 'in';
 
     final double _bk_item_amount = supplyMovement.movement_amount;
 
@@ -365,7 +365,7 @@ class BookkeepingTransformer {
   ) {
     final BookkeepingName _item_name = BookkeepingName.visit_supplies_remove;
 
-    final String _type = 'in';
+    final String _type = 'out';
 
     final double _bk_item_amount = -supplyMovement.movement_amount;
 
@@ -376,7 +376,7 @@ class BookkeepingTransformer {
       collection_id: collection_id,
       added_by: supplyMovement.added_by,
       updated_by: '',
-      amount: -_bk_item_amount,
+      amount: _bk_item_amount,
       type: BookkeepingDirection.fromString(_type),
       update_reason:
           '${supplyMovement.movement_type}:${supplyMovement.supply_item.name_en}',
